@@ -64,3 +64,10 @@ Total 1318 f ≈ 43.9 s.
 
 - In the PDF shot the camera, after the full-sheet view (f64), pushes in on the item row and totals (zoom 1.1 → 1.62 by f84).
 - The price per piece from the calculation (37,65 €, state s7) gets a hand-drawn cobalt `<Circle>` on the sheet (f74–86) and a cobalt tag "37,65 € / kom · iz kalkulacije" under it. The value comes from `walkthrough.json`; the box was measured on `quote-pdf.png`.
+
+## 7. Dark theme, CNC engraving opener, native Reel (user requests)
+
+- **Dark theme.** All captures are redone in the app's "Tamna tema" (`scripts/capture-walkthrough.cjs`, THEME=dark; `VIEW=mobile` for the phone layout → `textures/mob`, `src/mobile.json`; `scripts/capture-settings.cjs` for the settings page). Captured states differ in page height, so page images are always drawn at natural height.
+- **Opener (beats 0–10, both films).** A CNC spindle engraves "POWERED BY" + the RISEK Technology logo (`public/brand/risek-technology.png`, the owner's website). Photoreal: path traced in Blender Cycles (`blender/engrave.py`), groove as real geometry, workshop HDRI "Machine Shop 01" (Poly Haven, CC0). The cutter follows centre lines traced from the artwork (`scripts/engrave-text.cjs`, `scripts/engrave-assets.py` → `src/engrave/toolpath.json`). Cuts on beats 3 and 6; tool lifts at f100; the plate holds to f145. Frames: `public/engrave/engrave-{tall,wide}.mp4` → `scripts/engrave-frames.sh`.
+- Milling sound is synthesised and gated by the toolpath (`scripts/mill-sound.mjs`). The music drop moves with the opener (+145 f).
+- **Reel (`src/social/Reel.tsx`, 1080×1920, 69 beats ≈ 33.4 s)**: engraving → "Koliko košta ovaj dio?" → calculation in the phone layout with the live price card → price → printed quote → five pages → sign-off. Login is left out. The 4:5 feed version is a crop of it (`scripts/instagram.sh`).

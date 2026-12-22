@@ -25,12 +25,12 @@ export const CHAPTERS: Chapter[] = [
     hi: '#1c2b3b', base: '#0f1922', lo: '#0a1118', shade: '#000000', ink: '#eef3f7', ink2: 'rgba(230,237,242,0.68)', event: 'row' },
   { key: 'statistika', num: '02', name: 'Statistika', title: 'Koliko nudite.\nKoliko dobijete.', sub: 'Vrijednost po mjesecu, uspješnost i ponude koje čekaju odgovor.',
     hi: '#4565ff', base: '#2f4bd8', lo: '#2138c0', shade: '#0a1670', ink: '#ffffff', ink2: 'rgba(255,255,255,0.8)', event: 'chart' },
-  { key: 'klijenti', num: '03', name: 'Klijenti', title: 'Svakom kupcu\nnjegovi uvjeti.', sub: 'Kontakt, OIB i rabat za svakog kupca, na jednom popisu.',
-    hi: '#f6f8fa', base: '#e3e8ee', lo: '#d0d8e0', shade: '#5a6b7c', ink: '#122130', ink2: 'rgba(18,33,48,0.66)', event: 'row', row: 2 },
+  { key: 'klijenti', num: '03', name: 'Klijenti', title: 'Svakom kupcu\nnjegovi uvjeti.', sub: 'Kontakt, OIB i popust za svakog kupca, na jednom popisu.',
+    hi: '#25394c', base: '#182838', lo: '#0f1a25', shade: '#000000', ink: '#eef3f7', ink2: 'rgba(230,237,242,0.72)', event: 'row', row: 3 },
   { key: 'materijali', num: '04', name: 'Materijali i cijene', title: 'Cijene metala,\nsvaki radni dan.', sub: 'LME i ECB stižu sami, a za ostalo vrijedi vaš cjenik dobavljača.',
-    hi: '#4a5a69', base: '#3b4a58', lo: '#2c3945', shade: '#0b1218', ink: '#ffffff', ink2: 'rgba(255,255,255,0.74)', event: 'card' },
-  { key: 'postavke', num: '05', name: 'Postavke', title: 'Vaši podaci\nna svakoj ponudi.', sub: 'Naziv, OIB, adresa i IBAN idu u zaglavlje ponude, a izgled birate sami.',
-    hi: '#4565ff', base: '#2f4bd8', lo: '#2138c0', shade: '#0a1670', ink: '#ffffff', ink2: 'rgba(255,255,255,0.8)', event: 'ring', cropY: 190 },
+    hi: '#3a4d60', base: '#293a4b', lo: '#1c2935', shade: '#0b1218', ink: '#ffffff', ink2: 'rgba(255,255,255,0.74)', event: 'card' },
+  { key: 'postavke', num: '05', name: 'Postavke', title: 'Vaši podaci\nna svakoj ponudi.', sub: 'Naziv, OIB, adresa i IBAN sami idu u zaglavlje ponude.',
+    hi: '#4565ff', base: '#2f4bd8', lo: '#2138c0', shade: '#0a1670', ink: '#ffffff', ink2: 'rgba(255,255,255,0.8)', event: 'ring', cropY: 560 },
 ];
 
 // window card: page crop x 300–1620, y 0–880 (css px), shown 1040 px wide
@@ -59,8 +59,8 @@ const Event: React.FC<{ c: Chapter; i: number; f: number }> = ({ c, i, f }) => {
     if (f < start || op <= 0.002) return null;
     const head = mix(-0.2, 1.1, p);
     return <div key={`${b.x}-${b.y}`} style={{ position: 'absolute', left: b.x, top: b.y, width: b.w, height: b.h, borderRadius: r, opacity: op,
-      background: `linear-gradient(90deg, ${rgba(C.dykem, 0.03)} 0%, ${rgba(C.dykem, 0.16)} ${(head * 100).toFixed(1)}%, ${rgba(C.dykem, 0)} ${((head + 0.25) * 100).toFixed(1)}%)`,
-      boxShadow: `inset 0 0 0 1.5px ${rgba(C.dykem, 0.28)}` }} />;
+      background: `linear-gradient(90deg, ${rgba(C.dAcc, 0.03)} 0%, ${rgba(C.dAcc, 0.16)} ${(head * 100).toFixed(1)}%, ${rgba(C.dAcc, 0)} ${((head + 0.25) * 100).toFixed(1)}%)`,
+      boxShadow: `inset 0 0 0 1.5px ${rgba(C.dAcc, 0.28)}` }} />;
   };
   if (c.event === 'row' && P.rows[c.row ?? 0]) return wash(P.rows[c.row ?? 0], t0);
   if (c.event === 'card' && P.cards[0]) return wash(P.cards[0], t0, 12);
@@ -70,14 +70,14 @@ const Event: React.FC<{ c: Chapter; i: number; f: number }> = ({ c, i, f }) => {
     const g = f < landAt(i) ? 0 : ramp(f, t0 - 6, 22, EASE.swift);
     if (g >= 1) return null;
     // plot area only (keeps the y-axis labels and legend)
-    return <div style={{ position: 'absolute', left: ch.x + 72, top: ch.y + 28, width: ch.w - 84, height: (ch.h - 56) * (1 - g), background: '#ffffff' }} />;
+    return <div style={{ position: 'absolute', left: ch.x + 72, top: ch.y + 28, width: ch.w - 84, height: (ch.h - 56) * (1 - g), background: C.dSheet }} />;
   }
   if (c.event === 'ring') {
-    const b = { x: 318, y: 668, w: 980, h: 346 }; // "Podaci tvrtke" (company details on the quote header)
+    const b = W.pages.postavke.company; // "Podaci tvrtke" (company details on the quote header)
     const p = ramp(f, t0, 18, EASE.out);
     if (f < t0) return null;
     return <div style={{ position: 'absolute', left: b.x - 6 * (1 - p), top: b.y - 6 * (1 - p), width: b.w + 12 * (1 - p), height: b.h + 12 * (1 - p), borderRadius: 14,
-      boxShadow: `0 0 0 ${2 + 6 * (1 - p)}px ${rgba(C.dykem, 0.6 * (1 - p) + 0.25)}`, opacity: 1 - ramp(f, t0 + 26, 16, EASE.out) }} />;
+      boxShadow: `0 0 0 ${2 + 6 * (1 - p)}px ${rgba(C.dAcc, 0.6 * (1 - p) + 0.25)}`, opacity: 1 - ramp(f, t0 + 26, 16, EASE.out) }} />;
   }
   return null;
 };
@@ -112,10 +112,10 @@ const ChapterScene: React.FC<{ i: number; f: number }> = ({ i, f }) => {
         </div>
       </div>
       {/* the real page, pinned as a window card */}
-      <div style={{ position: 'absolute', right: 96, top: (H - CARD_H) / 2, width: CARD_W, height: CARD_H, borderRadius: 18, overflow: 'hidden', background: C.paper,
-        boxShadow: `inset 0 1px 0 rgba(255,255,255,0.6), ${softShadow(48, { color: c.shade, strength: 1.5 })}` }}>
+      <div style={{ position: 'absolute', right: 96, top: (H - CARD_H) / 2, width: CARD_W, height: CARD_H, borderRadius: 18, overflow: 'hidden', background: C.dPaper,
+        boxShadow: `0 0 0 1.5px rgba(255,255,255,0.14), ${softShadow(48, { color: c.shade, strength: 1.5 })}` }}>
         <div style={{ position: 'absolute', left: -CROP.x * K, top: -(c.cropY ?? CROP.y) * K, width: 1920, height: 1080, transform: `scale(${K})`, transformOrigin: '0 0' }}>
-          <Img src={staticFile(`textures/wt/page-${c.key}.png`)} style={{ position: 'absolute', width: 1920, height: 1080 }} />
+          <Img src={staticFile(`textures/wt/page-${c.key}${c.key === 'postavke' ? '-full' : ''}.png`)} style={{ position: 'absolute', width: 1920 }} />
           <Event c={c} i={i} f={f} />
         </div>
       </div>

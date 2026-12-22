@@ -1,6 +1,6 @@
-"""Engraving assets for the sign-off: height/mask maps + a real toolpath (centre lines) traced from
+"""Engraving assets for the sign-off: artwork mask + a real toolpath (centre lines) traced from
 "POWERED BY" (text.png, Archivo) and the RISEK Technology logo (public/brand/risek-technology.png).
-Out: public/textures/engrave/{mask,cut}.png, src/engrave/toolpath.json. Usage: python3 scripts/engrave-assets.py text.png"""
+Out: public/textures/engrave/mask.png, src/engrave/toolpath.json. Usage: python3 scripts/engrave-assets.py text.png"""
 import sys, json, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -17,15 +17,7 @@ mask[y0:y0 + logo.shape[0], x0:x0 + logo.shape[1]] = logo
 t = np.array(Image.open(sys.argv[1]).convert('L')).astype(float) / 255
 mask = np.maximum(mask, t)
 hard = mask > .5
-# --- bevelled bright cut: walls shaded from the distance field, floor with fine cutter marks
-d = nd.distance_transform_edt(hard); depth = np.clip(d / 5, 0, 1); hs = nd.gaussian_filter(depth, 1.0)
-gy, gx = np.gradient(hs)
-rng = np.random.default_rng(7)
-yy, xx = np.mgrid[:H, :W]
-marks = .05 * np.sin((xx + yy) * 1.15) + nd.gaussian_filter(rng.normal(size=(H, W)), .7) * .06
-lum = .80 + marks + 2.6 * (gx * .55 + gy * .83) * -1
-rgb = np.clip(lum, .12, 1)[..., None] * np.array([236, 241, 246])
-Image.fromarray(np.dstack([np.clip(rgb, 0, 255), mask * 255]).astype('uint8')).save('public/textures/engrave/cut.png')
+d = nd.distance_transform_edt(hard)
 Image.fromarray((mask * 255).astype('uint8')).save('public/textures/engrave/mask.png')
 # --- toolpath: skeleton graph → edges → greedy order inside left-to-right components
 sk = skeletonize(hard); N8 = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]

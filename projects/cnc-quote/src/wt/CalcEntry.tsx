@@ -38,7 +38,7 @@ const TARGET: Record<K, { x: number; y: number }> = {
   machine: center(G.machine, 0.35), cycle: center(G.cycle!, 0.6), save: center(G.save!), print: center(G.print!),
 };
 // measured text extents inside each field (css px from the field's left edge)
-const TXT = { part: [11.5, 84], drawing: [11.5, 83], qty: [41.5, 59], mat: [11.5, 34.5], dimD: [12, 26.5], dimL: [12, 35], cycle: [12.5, 27] } as const;
+const TXT = W.ext;
 const typed = (k: keyof typeof TXT, chars: number) => ({ pad: TXT[k][0] - 1, textW: TXT[k][1] - TXT[k][0] + 2, chars });
 const PER = 3;
 const endOf = (k: K, chars: number) => CL[k] + 3 + chars * PER;
@@ -68,12 +68,12 @@ const KEYS = [
   { f: CL.part - 22, x: 640, y: 380, s: 1.9 },
   { f: CL.part - 6, x: 690, y: 700, s: 1.9 },
   { f: CL.rod - 22, x: 690, y: 700, s: 1.9 },
-  { f: CL.rod - 6, x: 720, y: 1040, s: 1.85 },
-  { f: CL.dimD - 18, x: 720, y: 1040, s: 1.85 },
-  { f: CL.dimD - 5, x: 720, y: 1160, s: 1.95 },
-  { f: CL.machine - 20, x: 720, y: 1160, s: 1.95 },
-  { f: CL.machine - 5, x: 730, y: 1490, s: 1.9 },
-  { f: CL.save - 24, x: 730, y: 1490, s: 1.9 },
+  { f: CL.rod - 6, x: 720, y: 1060, s: 1.85 },
+  { f: CL.dimD - 18, x: 720, y: 1060, s: 1.85 },
+  { f: CL.dimD - 5, x: 720, y: 1180, s: 1.95 },
+  { f: CL.machine - 20, x: 720, y: 1180, s: 1.95 },
+  { f: CL.machine - 5, x: 730, y: 1510, s: 1.9 },
+  { f: CL.save - 24, x: 730, y: 1510, s: 1.9 },
   { f: CL.save - 6, x: 1387, y: 470, s: 1.55 },
   { f: CL.save + 6, x: 1387, y: 470, s: 1.55 },
   { f: CL.save + 22, x: 960, y: 560, s: 1.0 },
@@ -114,7 +114,7 @@ const HUD: React.FC<{ f: number }> = ({ f }) => {
 // a region of another state's texture, pinned in page space (used to hold the old cycle value)
 const Patch: React.FC<{ src: string; b: Box }> = ({ src, b }) => (
   <div style={{ position: 'absolute', left: b.x + 2, top: b.y + 2, width: b.w - 4, height: b.h - 4, overflow: 'hidden' }}>
-    <Img src={staticFile(src)} style={{ position: 'absolute', left: -(b.x + 2), top: -(b.y + 2), width: 1920, height: PAGE_H }} />
+    <Img src={staticFile(src)} style={{ position: 'absolute', left: -(b.x + 2), top: -(b.y + 2), width: 1920, height: 'auto' }} />
   </div>
 );
 
@@ -130,10 +130,10 @@ export const CalcEntry: React.FC = () => {
   const listOpen = st === 's5open' ? ramp(f, CL.mat + 6, 8, EASE.out) : 0;
   const L = W.matOpen.list;
   return (
-    <AbsoluteFill style={{ background: C.paper, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: C.dPaper, overflow: 'hidden' }}>
       <SpeedBlur vx={-(c1.x - c0.x) * cam.s} vy={-(c1.y - c0.y) * cam.s} amount={0.04} max={3}>
         <World cam={cam} h={PAGE_H}>
-          <Img src={staticFile(tex(st))} style={{ position: 'absolute', width: 1920, height: PAGE_H }} />
+          <Img src={staticFile(tex(st))} style={{ position: 'absolute', width: 1920, height: 'auto' }} />
           {/* part + drawing (both live in state s2) */}
           <TypeReveal src={tex('s2')} pageH={PAGE_H} b={G.part} f={f} start={CL.part + 3} {...typed('part', C_.part.length)} caret={f < CL.drawing} until={SWAP.s2} />
           <TypeReveal src={tex('s2')} pageH={PAGE_H} b={G.drawing!} f={f} start={CL.drawing + 3} {...typed('drawing', C_.drawing.length)} until={SWAP.s2} />
@@ -142,7 +142,7 @@ export const CalcEntry: React.FC = () => {
             <>
               <TypeReveal src={tex('s5open')} pageH={PAGE_H} b={G.mat} f={f} start={CL.mat + 3} {...typed('mat', C_.query.length)} clear={CL.mat + 2} />
               <div style={{ position: 'absolute', left: L.x - 4, top: L.y + L.h * listOpen, width: L.w + 8, height: L.h * (1 - listOpen) + 4, overflow: 'hidden' }}>
-                <Img src={staticFile(tex('s4'))} style={{ position: 'absolute', left: -(L.x - 4), top: -(L.y + L.h * listOpen), width: 1920, height: PAGE_H }} />
+                <Img src={staticFile(tex('s4'))} style={{ position: 'absolute', left: -(L.x - 4), top: -(L.y + L.h * listOpen), width: 1920, height: 'auto' }} />
               </div>
             </>
           ) : null}
@@ -171,7 +171,7 @@ export const CalcEntry: React.FC = () => {
           ) : null}
           {G.sirovac && f >= SWAP.s6 && f < SWAP.s6 + 30 ? (
             <div style={{ position: 'absolute', left: G.sirovac.x, top: G.sirovac.y, width: G.sirovac.w, height: G.sirovac.h, borderRadius: 4,
-              background: `linear-gradient(90deg, ${rgba(C.dykem, 0.03)} 0%, ${rgba(C.dykem, 0.18)} ${mix(-20, 110, ramp(f, SWAP.s6, 22, EASE.out)).toFixed(1)}%, ${rgba(C.dykem, 0)} ${mix(5, 135, ramp(f, SWAP.s6, 22, EASE.out)).toFixed(1)}%)`,
+              background: `linear-gradient(90deg, ${rgba(C.dAcc, 0.03)} 0%, ${rgba(C.dAcc, 0.18)} ${mix(-20, 110, ramp(f, SWAP.s6, 22, EASE.out)).toFixed(1)}%, ${rgba(C.dAcc, 0)} ${mix(5, 135, ramp(f, SWAP.s6, 22, EASE.out)).toFixed(1)}%)`,
               opacity: 1 - ramp(f, SWAP.s6 + 12, 18, EASE.out) }} />
           ) : null}
         </World>

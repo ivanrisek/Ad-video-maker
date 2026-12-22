@@ -39,7 +39,7 @@ export const LoginShot: React.FC = () => {
   const press = pressAt(f, [CLICK]);
   const btnDown = f >= CLICK && f < CLICK + 6 ? 1 : 0;
   return (
-    <AbsoluteFill style={{ background: C.sheet, overflow: 'hidden' }}>
+    <AbsoluteFill style={{ background: C.dSheet, overflow: 'hidden' }}>
       <World cam={cam} h={1080}>
         {/* the push through the button gets a radial zoom blur centred on it (Remotion effects) */}
         <Img src={staticFile(f < 104 ? 'textures/wt/login-empty.png' : 'textures/wt/login-filled.png')} style={{ position: 'absolute', width: 1920, height: 1080 }}

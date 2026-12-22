@@ -34,9 +34,9 @@ export const toScreen = (cam: Cam, p: { x: number; y: number }) => ({ x: 960 + (
 export const Cursor: React.FC<{ x: number; y: number; press?: number; opacity?: number }> = ({ x, y, press = 0, opacity = 1 }) => (
   <div style={{ position: 'absolute', left: x, top: y, opacity }}>
     <svg viewBox="0 0 24 24" width={42} height={42} style={{ position: 'absolute', left: -3, top: -2, overflow: 'visible',
-      filter: 'drop-shadow(0 2px 2px rgba(12,26,58,0.35)) drop-shadow(0 8px 12px rgba(12,26,58,0.25))',
+      filter: 'drop-shadow(0 2px 2px rgba(0,0,0,0.6)) drop-shadow(0 8px 12px rgba(0,0,0,0.5))',
       transform: `scale(${(1 - 0.16 * press).toFixed(3)})`, transformOrigin: '3px 2px' }}>
-      <path d="M4.5 2.5 L4.5 19.2 L8.9 15 L11.9 21.6 L14.9 20.3 L11.9 13.8 L18.2 13.4 Z" fill="#0f1922" stroke="#ffffff" strokeWidth={1.6} strokeLinejoin="round" />
+      <path d="M4.5 2.5 L4.5 19.2 L8.9 15 L11.9 21.6 L14.9 20.3 L11.9 13.8 L18.2 13.4 Z" fill="#ffffff" stroke="#0b1117" strokeWidth={1.6} strokeLinejoin="round" />
     </svg>
   </div>
 );
@@ -50,7 +50,7 @@ export const Ripple: React.FC<{ x: number; y: number; f: number; at: number }> =
       const p = EASE.out(Math.min(1, (f - st) / 12));
       const r = mix(10, k ? 62 : 42, p);
       return <div key={k} style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', boxSizing: 'border-box',
-        border: `${k ? 1.5 : 2.5}px solid ${C.dykem}`, background: k ? undefined : rgba(C.dykem, 0.08 * (1 - p)), opacity: 1 - p }} />;
+        border: `${k ? 1.5 : 2.5}px solid ${C.dAcc}`, background: k ? undefined : rgba(C.dAcc, 0.08 * (1 - p)), opacity: 1 - p }} />;
     })}
   </>
 );
@@ -68,14 +68,14 @@ export const pressAt = (f: number, clicks: number[]) => {
 // the app's input focus style: 1.5px dykem border + soft dykem halo (page space)
 export const Focus: React.FC<{ b: Box; on: number; r?: number }> = ({ b, on, r = 9 }) =>
   on > 0.01 ? <div style={{ position: 'absolute', left: b.x - 1, top: b.y - 1, width: b.w + 2, height: b.h + 2, borderRadius: r, boxSizing: 'border-box', opacity: on,
-    border: `1.5px solid ${C.dykem}`, boxShadow: `0 0 0 3px ${rgba(C.dykem, 0.16)}`, pointerEvents: 'none' }} /> : null;
+    border: `1.5px solid ${C.dAcc}`, boxShadow: `0 0 0 3px ${rgba(C.dAcc, 0.16)}`, pointerEvents: 'none' }} /> : null;
 
 // uncover the field text from the next state's texture, stepping one char every `per` frames
 export const TypeReveal: React.FC<{ src: string; pageW?: number; pageH: number; b: Box; f: number; start: number; chars: number; per?: number; pad?: number; textW?: number; caret?: boolean; clear?: number; until?: number }> =
   ({ src, pageW = 1920, pageH, b, f, start, chars, per = 3, pad = 10, textW, caret = true, clear, until = Infinity }) => {
     // clear = frame from which the old value is wiped (field emptied on focus); until = state swap frame (stop drawing)
     if (f >= until) return null;
-    const wipe = clear != null && f >= clear ? <div style={{ position: 'absolute', left: b.x + 3, top: b.y + 3, width: b.w - 6, height: b.h - 6, background: '#ffffff', borderRadius: 6 }} /> : null;
+    const wipe = clear != null && f >= clear ? <div style={{ position: 'absolute', left: b.x + 3, top: b.y + 3, width: b.w - 6, height: b.h - 6, background: C.dField, borderRadius: 6 }} /> : null;
     if (f < start) return wipe;
     const n = Math.min(chars, Math.floor((f - start) / per) + 1);
     const tw = textW ?? b.w - pad * 2;
@@ -87,10 +87,10 @@ export const TypeReveal: React.FC<{ src: string; pageW?: number; pageH: number; 
         {wipe}
         <div style={{ position: 'absolute', left: b.x + 2, top: b.y + 2, width: b.w - 4, height: b.h - 4, overflow: 'hidden', borderRadius: 6 }}>
           <div style={{ position: 'absolute', left: 0, top: 0, width: Math.min(b.w - 4, w), height: b.h - 4, overflow: 'hidden' }}>
-            <Img src={staticFile(src)} style={{ position: 'absolute', left: -(b.x + 2), top: -(b.y + 2), width: pageW, height: pageH }} />
+            <Img src={staticFile(src)} style={{ position: 'absolute', left: -(b.x + 2), top: -(b.y + 2), width: pageW, height: 'auto' }} />
           </div>
         </div>
-        {caret && blink ? <div style={{ position: 'absolute', left: b.x + Math.min(b.w - 8, w + 1), top: b.y + b.h * 0.25, width: 1.5, height: b.h * 0.5, background: C.dykem, borderRadius: 1 }} /> : null}
+        {caret && blink ? <div style={{ position: 'absolute', left: b.x + Math.min(b.w - 8, w + 1), top: b.y + b.h * 0.25, width: 1.5, height: b.h * 0.5, background: C.dAcc, borderRadius: 1 }} /> : null}
       </>
     );
   };
@@ -99,5 +99,5 @@ export const TypeReveal: React.FC<{ src: string; pageW?: number; pageH: number; 
 export const StateLayer: React.FC<{ src: string; pageH: number; f: number; at: number; dur?: number }> = ({ src, pageH, f, at, dur = 4 }) => {
   if (f < at) return null;
   const o = Math.min(1, (f - at) / dur);
-  return <Img src={staticFile(src)} style={{ position: 'absolute', width: 1920, height: pageH, opacity: o }} />;
+  return <Img src={staticFile(src)} style={{ position: 'absolute', width: 1920, height: 'auto', opacity: o }} />;
 };

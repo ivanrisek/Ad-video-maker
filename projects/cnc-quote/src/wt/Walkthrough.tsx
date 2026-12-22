@@ -6,6 +6,7 @@
 import React from 'react';
 import { AbsoluteFill, Sequence, staticFile } from 'remotion';
 import { Audio } from '@remotion/media';
+import { EngraveShot, ENG_DURATION } from '../engrave/EngraveShot';
 import { LightLeakOverlay } from '../fx/LightLeak';
 import { C, useFonts } from '../lib/Brand';
 import { Caption } from '../lib/Overlays';
@@ -20,7 +21,8 @@ import { PAGE_TOUR_BEATS } from './PageTour';
 import WT from '../walkthrough.json';
 
 export const BEAT = 30 * 60 / 124.0;
-const DROP = 225.1;
+const INTRO = ENG_DURATION; // CNC engraving shot (10 beats) in front of the film
+const DROP = 225.1 + INTRO;
 export const BGM_START_FROM = Math.round(145 + (322.1 - DROP)); // film 1: startFrom 145 → drop heard at 322.1
 export const beatF = (n: number) => Math.round(DROP + n * BEAT);
 const OUT_OFFSET = 1.3;
@@ -34,8 +36,9 @@ const CARD_END = TOUR_END + 5;
 const CALC_END = CARD_END + CALC_ENTRY_BEATS;
 const PDF_END = CALC_END + 8;
 export const WT_SHOTS = {
-  brand: { from: 0, duration: 100 },
-  login: { from: 100, duration: LOGIN_DURATION }, // 100–225
+  engrave: { from: 0, duration: INTRO },
+  brand: { from: INTRO, duration: 100 },
+  login: { from: INTRO + 100, duration: LOGIN_DURATION }, // 100–225
   tour: { from: beatF(0), duration: beatF(TOUR_END) - beatF(0) }, // 225–588
   card: { from: beatF(TOUR_END), duration: beatF(CARD_END) - beatF(TOUR_END) }, // 588–660
   calc: { from: beatF(CARD_END), duration: beatF(CALC_END) - beatF(CARD_END) }, // 660–1052
@@ -60,16 +63,18 @@ export const WT_CAPTIONS = [
   { from: S.pdf.from + 30, duration: 80, text: 'Gotova ponuda za kupca · ispis i PDF' },
 ];
 // light leaks (cobalt) straddle the big cuts: brand→login, login→tour (drop), calc→PDF, PDF→outro
-export const WT_LEAKS = [S.login.from, S.tour.from, S.pdf.from, S.outro.from];
+export const WT_LEAKS = [S.brand.from, S.login.from, S.tour.from, S.pdf.from, S.outro.from];
 const LEAK = 24;
 
 type Sfx = { from: number; src: string; volume: number; dur?: number; note: string };
-const sfx = (frame: number, src: string, volume: number, note: string, dur?: number): Sfx => ({ from: at(frame, src), src, volume, note, dur });
+export const sfx = (frame: number, src: string, volume: number, note: string, dur?: number): Sfx => ({ from: at(frame, src), src, volume, note, dur });
 const CALC_CLICKS = Object.keys(CL) as (keyof typeof CL)[];
 const TYPING: [keyof typeof CL, number, string][] = [['part', WT.calc.part.length, 'part name'], ['drawing', WT.calc.drawing.length, 'drawing no.'], ['qty', WT.calc.qty.length, 'quantity'],
   ['mat', WT.calc.query.length, 'material query'], ['dimD', WT.calc.D.length, 'Ø'], ['dimL', WT.calc.L.length, 'L'], ['cycle', WT.calc.cycle.length, 'cycle time']];
 export const WT_SFX: Sfx[] = [
-  sfx(14, 'transition-soft.mp3', 0.4, 'brand logo lands'),
+  { from: 0, src: 'mill.mp3', volume: 0.5, dur: INTRO + 10, note: 'spindle + cutting (gated by the toolpath)' },
+  sfx(44, 'whoosh-fast.mp3', 0.16, 'cut to macro 2'), sfx(87, 'whoosh-fast.mp3', 0.18, 'cut to the plate'), sfx(104, 'whoosh-big.mp3', 0.26, 'tool lifts away'),
+  sfx(S.brand.from + 14, 'transition-soft.mp3', 0.4, 'brand logo lands'),
   sfx(S.brand.from + 96, 'whoosh-fast.mp3', 0.35, 'lockup lifts out'),
   sfx(S.login.from + 46, 'switch-click-quick.mp3', 0.25, 'e-mail autofill'),
   sfx(S.login.from + 58, 'keyboard.mp3', 0.32, 'password typing (17 × 2f)', 34),
@@ -100,9 +105,9 @@ const OUTRO_ELS: El[] = [
   { key: 'al', file: 'wt/el-al.png', w: 175, h: 175, cx: 1640, cy: 300, scale: 1.15, rot: 4, dx: 520, dy: 0, radius: 12, cue: 10 },
   { key: 'struct', file: 'wt/el-structure.png', w: 430, h: 285, cx: 330, cy: 830, scale: 0.74, rot: 3, dx: -420, dy: 300, radius: 12, cue: 13 },
   { key: 'pdf', file: 'wt/el-pdf-small.png', w: 195, h: 276, cx: 1775, cy: 600, scale: 0.85, rot: 5, dx: 520, dy: 40, radius: 4, cue: 16 },
-  { key: 'quote', file: 'wt/el-quote.png', w: 705, h: 33, cx: 900, cy: 968, scale: 1, rot: 1.5, dx: 0, dy: 320, radius: 6, cue: 19 },
-  { key: 'client', file: 'wt/el-client.png', w: 705, h: 34, cx: 1460, cy: 880, scale: 0.9, rot: -2, dx: 420, dy: 260, radius: 6, cue: 22 },
-  { key: 'kpis', file: 'wt/el-kpis.png', w: 642, h: 50.5, cx: 1060, cy: 196, scale: 1, rot: -1.5, dx: 300, dy: -240, radius: 8, cue: 25 },
+  { key: 'quote', file: 'wt/el-quote.png', w: 705, h: 60, cx: 900, cy: 968, scale: 1, rot: 1.5, dx: 0, dy: 320, radius: 6, cue: 19 },
+  { key: 'client', file: 'wt/el-client.png', w: 705, h: 62, cx: 1460, cy: 880, scale: 0.9, rot: -2, dx: 420, dy: 260, radius: 6, cue: 22 },
+  { key: 'kpis', file: 'wt/el-kpis.png', w: 1025, h: 101, cx: 1060, cy: 200, scale: 0.72, rot: -1.5, dx: 300, dy: -240, radius: 8, cue: 25 },
 ];
 
 export const Walkthrough: React.FC<{ bgm?: boolean; captions?: boolean }> = ({ bgm = true, captions = true }) => {
@@ -115,6 +120,7 @@ export const Walkthrough: React.FC<{ bgm?: boolean; captions?: boolean }> = ({ b
           <Audio src={staticFile(`audio/${s.src}`)} volume={s.volume} />
         </Sequence>
       ))}
+      <Sequence from={S.engrave.from} durationInFrames={S.engrave.duration}><EngraveShot /></Sequence>
       <Sequence from={S.brand.from} durationInFrames={S.brand.duration}><BrandOpen /></Sequence>
       <Sequence from={S.login.from} durationInFrames={S.login.duration}><LoginShot /></Sequence>
       <Sequence from={S.tour.from} durationInFrames={S.tour.duration}><PageTour /></Sequence>

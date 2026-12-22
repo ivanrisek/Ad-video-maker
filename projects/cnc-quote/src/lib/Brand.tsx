@@ -17,6 +17,8 @@ export const C = {
   dim: '#8fa1b0',
   cyan: '#46c6e0',
   live: '#1d7a4c',
+  // the app's dark theme (:root[data-theme="dark"])
+  dPaper: '#0b1117', dSheet: '#121b24', dField: '#0e161e', dAcc: '#8199ff',
 };
 export const rgba = (hex: string, a: number) => {
   const n = parseInt(hex.slice(1), 16);
