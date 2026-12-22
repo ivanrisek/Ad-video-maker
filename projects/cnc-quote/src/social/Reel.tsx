@@ -18,7 +18,7 @@ import W from '../walkthrough.json';
 export const REEL = { w: 1080, h: 1920 };
 const B = (30 * 60) / 124;
 const bt = (n: number) => Math.round(n * B);
-const AT = { engrave: 0, hook: 10, calc: 15, price: 35, pdf: 39, tour: 46, outro: 61, end: 69 }; // beats
+const AT = { engrave: 0, hook: 10, calc: 15, price: 35, pdf: 39, tour: 46, outro: 61, end: 72 }; // beats
 const F = Object.fromEntries(Object.entries(AT).map(([k, v]) => [k, bt(v)])) as Record<keyof typeof AT, number>;
 export const REEL_TOTAL = F.end;
 const BGM_FROM = 467 - F.calc; // the track's drop (source frame 467) is heard on the calculation cut
@@ -269,12 +269,16 @@ const Out: React.FC = () => {
   return (
     <Stage cy={44}>
       <AbsoluteFill style={{ opacity: 1 - ramp(f, F.end - F.outro - 9, 9, EASE.linear) }}>
-        <div style={{ position: 'absolute', left: 390, top: 520, width: 300, height: 300, transform: `scale(${mix(1.5, 1, p)})`, opacity: Math.min(1, p) }}><Logo size={300} draw={ramp(f, 2, 14, EASE.smooth)} /></div>
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 880, display: 'flex', justifyContent: 'center', fontSize: 188, fontWeight: 700, ...wdth(80), lineHeight: 1 }}>
+        <div style={{ position: 'absolute', left: 390, top: 370, width: 300, height: 300, transform: `scale(${mix(1.5, 1, p)})`, opacity: Math.min(1, p) }}><Logo size={300} draw={ramp(f, 2, 14, EASE.smooth)} /></div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 725, display: 'flex', justifyContent: 'center', fontSize: 188, fontWeight: 700, ...wdth(80), lineHeight: 1 }}>
           {WORDMARK.map((ch, i) => { const t = ramp(f, 5 + i * 1.6, 9, EASE.snappy); return <span key={i} style={{ display: 'inline-block', opacity: t, transform: `translateY(${(1 - t) * 50}px)`, color: i === 3 ? C.cyan : undefined }}>{ch}</span>; })}
         </div>
-        <div style={{ position: 'absolute', left: 400, top: 1140, width: 280, height: 8, borderRadius: 4, background: ACC, transform: `scaleX(${ramp(f, 20, 12, EASE.swift)})` }} />
-        <div style={{ position: 'absolute', left: 60, right: 60, top: 1195, textAlign: 'center', fontSize: 66, fontWeight: 600, lineHeight: 1.2, opacity: ramp(f, 24, 10), transform: `translateY(${(1 - ramp(f, 24, 12)) * 20}px)` }}>Od upisa dijela<br />do gotove ponude.</div>
+        <div style={{ position: 'absolute', left: 400, top: 960, width: 280, height: 8, borderRadius: 4, background: ACC, transform: `scaleX(${ramp(f, 20, 12, EASE.swift)})` }} />
+        <div style={{ position: 'absolute', left: 60, right: 60, top: 1005, textAlign: 'center', fontSize: 66, fontWeight: 600, lineHeight: 1.2, opacity: ramp(f, 24, 10), transform: `translateY(${(1 - ramp(f, 24, 12)) * 20}px)` }}>Od upisa dijela<br />do gotove ponude.</div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 1235, display: 'flex', justifyContent: 'center', opacity: Math.min(1, ramp(f, 46, 5)), transform: `scale(${mix(0.8, 1, ramp(f, 46, 12, EASE.overshoot))})` }}>
+          <div style={{ padding: '26px 64px', borderRadius: 24, background: ACC, color: '#0a1230', fontSize: 66, fontWeight: 720 }}>Javite se za demo</div>
+        </div>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 1392, textAlign: 'center', fontSize: 52, fontWeight: 600, opacity: ramp(f, 54, 10) }}>risek-technology.com</div>
       </AbsoluteFill>
     </Stage>
   );
@@ -288,7 +292,7 @@ const SFX = [
   sfx(F.price, 'impact-deep-whoosh.mp3', 0.42, 'the price'), sfx(F.price + 14, 'sparkle-touch.mp3', 0.35, 'circle', 40),
   sfx(F.pdf + 4, 'transition-soft.mp3', 0.36, 'sheet'), sfx(F.pdf + 42, 'swoosh-quick.mp3', 0.3, 'push to the price'),
   ...[0, 1, 2, 3, 4].map((i) => sfx(F.tour + Math.round(i * PB), 'swoosh-quick.mp3', 0.32, `page ${i + 1}`)),
-  sfx(F.outro, 'riser-cine.mp3', 0.3, 'riser', 24), sfx(F.outro + 2, 'impact-deep-whoosh.mp3', 0.4, 'logo'), sfx(F.outro + 26, 'sparkle-touch.mp3', 0.34, 'tagline', 50),
+  sfx(F.outro, 'riser-cine.mp3', 0.3, 'riser', 24), sfx(F.outro + 2, 'impact-deep-whoosh.mp3', 0.4, 'logo'), sfx(F.outro + 26, 'sparkle-touch.mp3', 0.34, 'tagline', 50), sfx(F.outro + 46, 'click-camera.mp3', 0.4, 'call to action'),
 ];
 const LEAKS = [F.hook, F.price, F.outro];
 
