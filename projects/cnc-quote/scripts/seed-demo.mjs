@@ -18,10 +18,10 @@ const CLIENTS = [
   { name: 'Kovina Rijeka d.o.o.', oib: '98765432109', address: 'Riječka cesta 5, 51000 Rijeka', contact: 'Ivana Kos', email: 'nabava@kovina-primjer.hr', phone: '+385 51 555 0101' },
   { name: 'Tokarija Vuk d.o.o.', oib: '11223344556', address: 'Obrtnička 14, 42000 Varaždin', contact: 'Petar Vuk', email: 'petar@tokarija-primjer.hr', phone: '+385 42 555 0102' },
   { name: 'Alatnica Sava d.o.o.', oib: '22334455667', address: 'Savska 88, 10000 Zagreb', contact: 'Ana Babić', email: 'ana@alatnica-primjer.hr', phone: '+385 1 555 0103' },
-  { name: 'Hidroteh Zagreb d.o.o.', oib: '33445566778', address: 'Radnička 21, 10000 Zagreb', contact: 'Luka Marić', email: 'luka@hidroteh-primjer.hr', phone: '+385 1 555 0104' },
-  { name: 'Agrostroj Slavonija d.o.o.', oib: '44556677889', address: 'Industrijska zona 3, 31000 Osijek', contact: 'Josip Perić', email: 'nabava@agrostroj-primjer.hr', phone: '+385 31 555 0105' },
+  { name: 'Hidroteh Zagreb d.o.o.', discountPct: 3, oib: '33445566778', address: 'Radnička 21, 10000 Zagreb', contact: 'Luka Marić', email: 'luka@hidroteh-primjer.hr', phone: '+385 1 555 0104' },
+  { name: 'Agrostroj Slavonija d.o.o.', discountPct: 5, oib: '44556677889', address: 'Industrijska zona 3, 31000 Osijek', contact: 'Josip Perić', email: 'nabava@agrostroj-primjer.hr', phone: '+385 31 555 0105' },
   { name: 'Brodomont Split d.o.o.', oib: '55667788990', address: 'Put brodogradilišta 7, 21000 Split', contact: 'Mia Jurić', email: 'mia@brodomont-primjer.hr', phone: '+385 21 555 0106' },
-  { name: 'Mehatronika Alpe GmbH', oib: '', address: 'Industriestraße 9, 8020 Graz', contact: 'Stefan Huber', email: 's.huber@mehatronika-beispiel.at', phone: '+43 316 555 0107', lang: 'de' },
+  { name: 'Mehatronika Alpe GmbH', discountPct: 8, oib: '', address: 'Industriestraße 9, 8020 Graz', contact: 'Stefan Huber', email: 's.huber@mehatronika-beispiel.at', phone: '+43 316 555 0107', lang: 'de' },
 ];
 
 const PARTS = [

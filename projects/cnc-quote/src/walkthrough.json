@@ -440,14 +440,14 @@
      "y": 1046,
      "w": 597,
      "h": 33,
-     "text": "P-2026-0023 Mehatronika Alpe GmbH 636,10 26. 11. 2"
+     "text": "P-2026-0022 Brodomont Split d.o.o. 4.987,65 26. 11"
     },
     {
      "x": 337,
      "y": 1079,
      "w": 597,
      "h": 33,
-     "text": "P-2026-0022 Brodomont Split d.o.o. 4.987,65 26. 11"
+     "text": "P-2026-0023 Mehatronika Alpe GmbH 636,10 26. 11. 2"
     },
     {
      "x": 986,
@@ -1178,7 +1178,33 @@
    },
    "rows": [],
    "cards": [],
-   "chart": null
+   "chart": null,
+   "company": {
+    "x": 318,
+    "y": 896,
+    "w": 980,
+    "h": 531
+   },
+   "looks": [
+    {
+     "x": 337,
+     "y": 313,
+     "w": 306,
+     "h": 202
+    },
+    {
+     "x": 655,
+     "y": 313,
+     "w": 306,
+     "h": 202
+    },
+    {
+     "x": 973,
+     "y": 313,
+     "w": 306,
+     "h": 202
+    }
+   ]
   }
  },
  "states": [
@@ -1274,13 +1300,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 424
    },
@@ -1295,7 +1321,7 @@
   {
    "name": "s1",
    "note": "client Alatnica Sava d.o.o.",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1322,39 +1348,39 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 476,
-    "y": 956,
+    "y": 976,
     "w": 113,
     "h": 34
    },
    "dimD": null,
    "dimL": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -1384,13 +1410,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 424
    },
@@ -1405,7 +1431,7 @@
   {
    "name": "s2",
    "note": "part + drawing",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1432,39 +1458,39 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 476,
-    "y": 956,
+    "y": 976,
     "w": 113,
     "h": 34
    },
    "dimD": null,
    "dimL": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -1494,13 +1520,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 424
    },
@@ -1515,7 +1541,7 @@
   {
    "name": "s3",
    "note": "qty 20",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1542,39 +1568,39 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 476,
-    "y": 956,
+    "y": 976,
     "w": 113,
     "h": 34
    },
    "dimD": null,
    "dimL": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -1604,13 +1630,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 457
    },
@@ -1625,7 +1651,7 @@
   {
    "name": "s4",
    "note": "round bar",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1652,44 +1678,44 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 474,
-    "y": 956,
+    "y": 976,
     "w": 115,
     "h": 34
    },
    "dimD": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "dimL": {
     "x": 728,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -1719,13 +1745,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 457
    },
@@ -1740,7 +1766,7 @@
   {
    "name": "s5",
    "note": "material C45",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1767,44 +1793,44 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 474,
-    "y": 956,
+    "y": 976,
     "w": 115,
     "h": 34
    },
    "dimD": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "dimL": {
     "x": 728,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -1834,13 +1860,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 457
    },
@@ -1855,7 +1881,7 @@
   {
    "name": "s6",
    "note": "blank Ø50×210",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1882,44 +1908,44 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 474,
-    "y": 956,
+    "y": 976,
     "w": 115,
     "h": 34
    },
    "dimD": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "dimL": {
     "x": 728,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -1949,13 +1975,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 457
    },
@@ -1970,7 +1996,7 @@
   {
    "name": "s7",
    "note": "CNC tokarilica, 13 min",
-   "pageH": 2245,
+   "pageH": 2265,
    "client": {
     "x": 337,
     "y": 337,
@@ -1997,44 +2023,44 @@
    },
    "mat": {
     "x": 354,
-    "y": 1034,
+    "y": 1054,
     "w": 774,
     "h": 40
    },
    "matList": null,
    "rodTab": {
     "x": 474,
-    "y": 956,
+    "y": 976,
     "w": 115,
     "h": 34
    },
    "dimD": {
     "x": 520,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "dimL": {
     "x": 728,
-    "y": 1145,
+    "y": 1165,
     "w": 149,
     "h": 40
    },
    "machine": {
     "x": 368,
-    "y": 1442,
+    "y": 1461,
     "w": 746,
     "h": 38
    },
    "cycle": {
     "x": 369,
-    "y": 1514,
+    "y": 1534,
     "w": 94,
     "h": 40
    },
    "sirovac": {
     "x": 353,
-    "y": 1249,
+    "y": 1269,
     "w": 776,
     "h": 36
    },
@@ -2064,13 +2090,13 @@
    },
    "structure": {
     "x": 1172,
-    "y": 637,
+    "y": 701,
     "w": 430,
     "h": 285
    },
    "qtyCard": {
     "x": 1172,
-    "y": 935,
+    "y": 999,
     "w": 430,
     "h": 457
    },
@@ -2112,14 +2138,14 @@
  "matOpen": {
   "list": {
    "x": 353,
-   "y": 1109,
+   "y": 1128,
    "w": 776,
    "h": 88
   },
   "options": [
    {
     "x": 354,
-    "y": 1139,
+    "y": 1159,
     "w": 774,
     "h": 56,
     "text": "C45 1.0503 2,70 €/kg 7,85 kg/dm³"
@@ -2127,16 +2153,16 @@
   ],
   "input": {
    "x": 354,
-   "y": 1034,
+   "y": 1054,
    "w": 774,
    "h": 40
   }
  },
  "saved": {
   "toast": {
-   "x": 858,
+   "x": 850,
    "y": 1011,
-   "w": 203,
+   "w": 220,
    "h": 45
   },
   "title": {
@@ -2145,7 +2171,21 @@
    "w": 1028,
    "h": 42
   },
-  "titleText": "Ponuda P-2026-0024"
+  "titleText": "Ponuda P-30102026-27"
+ },
+ "preview": {
+  "print": {
+   "x": 1793,
+   "y": 12,
+   "w": 109,
+   "h": 42
+  },
+  "paper": {
+   "x": 563,
+   "y": 91,
+   "w": 794,
+   "h": 1123
+  }
  },
  "pdf": {
   "sheet": {
@@ -2306,6 +2346,36 @@
     "h": 25
    }
   ],
-  "text": "\n\nPrimjer Metal d.o.o.\nIndustrijska ulica 12, 10000 Zagreb\nOIB 12345678901\nured@primjer-metal.hr\n+385 1 555 0100\nwww.primjer-metal.hr\nPONUDA\nBroj: P-2026-0024\nDatum: 30. 10. 2026.\nVrijedi do: 29. 11. 2026.\nKupac\nAlatnica Sava d.o.o.\nSavska 88, 10000 Zagreb\nOIB 22334455667\nn/p Ana Babić\nana@alatnica-primjer.hr\nRok isporuke\n2 tjedna od narudžbe\nPoz.\tOpis\tKoličina\tCijena/kom\tIznos\n1\tVratilo Ø45\nCrtež: VR-530-01\nMaterijal: C45 (1.0503), sirovac Ø50×210 mm\t20 kom\t37,65 €\t753,00 €\nUkupno neto\n753,00 €\nPDV 25 %\n188,25 €\nUkupno\n941,25 €\nCijene za druge količine\nKoličina\tCijena/kom\tIznos neto\n5 kom\t66,50 €\t332,50 €\n10 kom\t49,30 €\t493,00 €\n25 kom\t35,95 €\t898,75 €\n50 kom\t33,15 €\t1.657,50 €\n100 kom\t31,45 €\t3.145,00 €\nUvjeti\n\nCijene su neto, EXW naša radionica. Rok isporuke potvrđuje se uz narudžbu. Dimenzije i tolerancije prema dostavljenom crtežu.\n\nPrimjer Metal d.o.o. · IBAN HR12 1234 5670 0000 0000 1\n\n"
+  "text": "\n\nPrimjer Metal d.o.o.\nIndustrijska ulica 12, 10000 Zagreb\nOIB 12345678901\nured@primjer-metal.hr\n+385 1 555 0100\nwww.primjer-metal.hr\nPONUDA\nBroj: P-30102026-27\nDatum: 30. 10. 2026.\nVrijedi do: 29. 11. 2026.\nKupac\nAlatnica Sava d.o.o.\nSavska 88, 10000 Zagreb\nOIB 22334455667\nn/p Ana Babić\nana@alatnica-primjer.hr\nRok isporuke\n2 tjedna od narudžbe\nPoz.\tOpis\tKoličina\tCijena/kom\tIznos\n1\tVratilo Ø45\nCrtež: VR-530-01\nMaterijal: C45 (1.0503), sirovac Ø50×210 mm\t20 kom\t37,65 €\t753,00 €\nUkupno neto\n753,00 €\nPDV 25 %\n188,25 €\nUkupno\n941,25 €\nCijene za druge količine\nKoličina\tCijena/kom\tIznos neto\n5 kom\t66,50 €\t332,50 €\n10 kom\t49,30 €\t493,00 €\n25 kom\t35,95 €\t898,75 €\n50 kom\t33,15 €\t1.657,50 €\n100 kom\t31,45 €\t3.145,00 €\nUvjeti\n\nCijene su neto, EXW naša radionica. Rok isporuke potvrđuje se uz narudžbu. Dimenzije i tolerancije prema dostavljenom crtežu.\n\nPrimjer Metal d.o.o. · IBAN HR12 1234 5670 0000 0000 1\n\n"
+ },
+ "ext": {
+  "part": [
+   11.5,
+   84.0
+  ],
+  "drawing": [
+   11.5,
+   83.0
+  ],
+  "qty": [
+   41.5,
+   59.0
+  ],
+  "mat": [
+   11.5,
+   34.5
+  ],
+  "dimD": [
+   11.5,
+   27.0
+  ],
+  "dimL": [
+   11.5,
+   35.5
+  ],
+  "cycle": [
+   12.5,
+   27.0
+  ]
  }
 }

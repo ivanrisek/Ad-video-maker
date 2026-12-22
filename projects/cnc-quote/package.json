@@ -8,18 +8,22 @@
     "still": "remotion still src/index.ts CncPromo"
   },
   "dependencies": {
+    "@react-three/fiber": "9.3.0",
     "@remotion/cli": "4.0.539",
     "@remotion/effects": "4.0.539",
     "@remotion/media": "4.0.539",
     "@remotion/motion-blur": "4.0.539",
     "@remotion/rough-notation": "4.0.539",
+    "@remotion/three": "4.0.539",
     "@remotion/transitions": "4.0.539",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "remotion": "4.0.539"
+    "remotion": "4.0.539",
+    "three": "0.180.0"
   },
   "devDependencies": {
     "@types/react": "19.2.17",
+    "@types/three": "0.180.0",
     "typescript": "6.0.3"
   }
 }

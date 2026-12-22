@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:2048,height:1280}});
+const f=fs.readFileSync('public/fonts/archivo-latin-wdth-normal.woff2').toString('base64');
+await p.setContent('<style>@font-face{font-family:A;src:url(data:font/woff2;base64,'+f+');font-weight:100 900;font-stretch:62% 125%}body{margin:0;background:#000;color:#fff;font:560 118px A;font-stretch:118%;letter-spacing:.2em;text-align:center}div{position:absolute;top:235px;left:.2em;width:2048px}</style><div>POWERED BY</div>');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(300);await p.screenshot({path:process.argv[2]});await b.close()})()

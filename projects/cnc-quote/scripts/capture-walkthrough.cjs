@@ -7,8 +7,13 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:3500/';
-const OUT = path.join(__dirname, '../public/textures/wt');
-const JSON_OUT = path.join(__dirname, '../src/walkthrough.json');
+// VIEW=mobile → the app's own phone layout (for the 9:16 Reel), 432 css px at 3x. THEME=dark|light (app theme "Radionica").
+const MOBILE = process.env.VIEW === 'mobile';
+const THEME = process.env.THEME || 'dark';
+const VP = MOBILE ? { width: 432, height: 768 } : { width: 1920, height: 1080 };
+const NOW = new Date('2026-10-30T10:00:00Z'); // demo clock: the seeded prices end on 29. 10. 2026
+const OUT = path.join(__dirname, MOBILE ? '../public/textures/mob' : '../public/textures/wt');
+const JSON_OUT = path.join(__dirname, MOBILE ? '../src/mobile.json' : '../src/walkthrough.json');
 const USER = { email: 'marko.horvat@primjer-metal.hr', password: 'Demo-lozinka-2026' };
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -49,12 +54,15 @@ const byText = (page, sel, re) => page.evaluate(([s, src]) => {
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 2, locale: 'hr-HR', timezoneId: 'Europe/Zagreb' });
+  const ctx = await b.newContext({ viewport: VP, deviceScaleFactor: MOBILE ? 3 : 2, colorScheme: THEME, locale: 'hr-HR', timezoneId: 'Europe/Zagreb' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
+  await page.clock.install({ time: NOW });
+  await page.addInitScript((t) => { localStorage.setItem('cnc.theme', JSON.stringify(t)); }, THEME);
   await page.addInitScript(() => { window.print = () => { window.__printed = true; }; });
-  const settle = async (ms = 700) => { await page.evaluate(() => document.fonts.ready); await page.mouse.move(1910, 1075); await page.waitForTimeout(ms); };
-  const shot = async (name, full = true) => { await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: full }); };
+  const settle = async (ms = 700) => { await page.evaluate(() => document.fonts.ready); await page.mouse.move(VP.width - 5, VP.height - 5); await page.waitForTimeout(ms); };
+  const hideBar = (on) => page.evaluate((h) => { const m = document.querySelector('#mbar'); if (m) m.style.visibility = h ? 'hidden' : ''; }, on);
+  const shot = async (name, full = true) => { if (MOBILE) await hideBar(true); await page.screenshot({ path: `${OUT}/${name}.png`, fullPage: full }); };
   // ONLY=klijenti,ponude → re-capture just those pages and merge into the existing walkthrough.json
   const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
   const W = ONLY.length ? JSON.parse(fs.readFileSync(JSON_OUT, 'utf8')) : { calc: CALC, pages: {}, states: [] };
@@ -105,7 +113,30 @@ const byText = (page, sel, re) => page.evaluate(([s, src]) => {
       rows: await boxes(page, 'main table tbody tr, #app table tbody tr'),
       cards: await boxes(page, '.idx-grid > *, .kpis > *, .kpi, .stat, .theme-opt, .themes > *'),
       chart: await box(page, 'svg.chart, .chart svg, .chart'),
+      company: h === 'postavke' ? await byText(page, 'section.sec', /^Podaci tvrtke/) : undefined,
     };
+    if (h === 'postavke' && !MOBILE) await shot('page-postavke-full', true);
+  }
+
+  if (MOBILE) {
+    // wide tables wrap badly at 432 px: list pages at 640 px for the Reel
+    await page.setViewportSize({ width: 640, height: 1000 });
+    for (const h of ['ponude', 'klijenti']) {
+      await page.goto(BASE + '#' + h, { waitUntil: 'networkidle' });
+      await page.reload({ waitUntil: 'networkidle' });
+      await settle(1500);
+      await shot(`list-${h}`, false);
+      W.pages[h].wideRows = await boxes(page, 'main table tbody tr, #app table tbody tr');
+      W.pages[h].wideTable = await box(page, 'main table, #app table');
+    }
+    await page.setViewportSize(VP);
+    for (const h of ['statistika', 'materijali', 'postavke']) {
+      await page.goto(BASE + '#' + h, { waitUntil: 'networkidle' });
+      await page.reload({ waitUntil: 'networkidle' });
+      await settle(1500);
+      await shot(`tall-${h}`, true);
+      if (h === 'postavke') W.pages[h].company = await byText(page, 'section.sec', /^Podaci tvrtke/);
+    }
   }
 
   // ---------- calculation, step by step ----------
@@ -178,15 +209,22 @@ const byText = (page, sel, re) => page.evaluate(([s, src]) => {
   await page.click('#saveBtn');
   await page.waitForTimeout(900);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.mouse.move(1910, 1075);
+  await page.mouse.move(VP.width - 5, VP.height - 5);
   await page.waitForTimeout(150);
   await shot('calc-s8saved');
   W.saved = { toast: await box(page, '.toast'), title: await box(page, '.view-head h1'), titleText: await page.evaluate(() => document.querySelector('.view-head h1').innerText) };
   console.log('saved as', W.saved.titleText);
 
   // ---------- print: the app's own quote document ----------
+  await page.evaluate(() => { const l = [...document.querySelectorAll('label')].find((x) => /cijene za druge količine/.test(x.innerText)); const c = l && l.querySelector('input'); if (c && !c.checked) l.click(); });
+  await page.waitForTimeout(400);
   await page.click('#printBtn');
   await page.waitForTimeout(1500);
+  // the app shows a print preview first: capture it, then confirm to fill the print sheet
+  await shot('preview', false);
+  W.preview = { print: await box(page, '#pvPrint'), paper: await box(page, '.prv-paper') };
+  await page.click('#pvPrint');
+  await page.waitForTimeout(1200);
   await page.evaluate(() => {
     const pr = document.querySelector('#print');
     pr.style.cssText = 'display:block;position:absolute;left:0;top:0;z-index:99999;width:794px;min-height:1123px;box-sizing:border-box;padding:56px 60px;background:#fff;';
