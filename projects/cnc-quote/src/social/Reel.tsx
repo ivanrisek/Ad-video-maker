@@ -18,7 +18,7 @@ import W from '../walkthrough.json';
 export const REEL = { w: 1080, h: 1920 };
 const B = (30 * 60) / 124;
 const bt = (n: number) => Math.round(n * B);
-const AT = { engrave: 0, hook: 10, calc: 15, price: 35, pdf: 39, tour: 46, outro: 61, end: 72 }; // beats
+const AT = { engrave: 0, hook: 10, calc: 15, price: 35, pdf: 39, tour: 52, outro: 67, end: 78 }; // beats
 const F = Object.fromEntries(Object.entries(AT).map(([k, v]) => [k, bt(v)])) as Record<keyof typeof AT, number>;
 export const REEL_TOTAL = F.end;
 const BGM_FROM = 467 - F.calc; // the track's drop (source frame 467) is heard on the calculation cut
@@ -147,6 +147,9 @@ const Calc: React.FC = () => {
         <SpeedBlur vx={0} vy={velocity(scrollAt, f) * K} amount={0.12} max={14}>
           <div style={{ position: 'absolute', left: 0, top: 0, width: 432, height: PH, zoom: K, transform: `translateY(${(toY(0) / K).toFixed(3)}px)` }}>
             <Img src={staticFile(tex(st))} style={{ position: 'absolute', width: 432, height: 'auto' }} />
+            {(st === 's2' || st === 's3') ? (() => { const b = st === 's2' ? { x: S7.qty.x - 48, w: 55 } : { x: S7.qty.x + S7.qty.w - 6, w: 54 }, y = S7.qty.y - 6; return (
+              <div style={{ position: 'absolute', left: b.x, top: y, width: b.w, height: S7.qty.h + 12, overflow: 'hidden' }}><Img src={staticFile(tex('s1'))} style={{ position: 'absolute', left: -b.x, top: -y, width: 432, height: 'auto' }} /></div>
+            ); })() : null}
             <TypeReveal src={tex('s2')} b={S7.part} start={CL.part + 3} {...typed('part', cc.part.length)} caret={f < CL.drawing} until={at('s2')} />
             <TypeReveal src={tex('s2')} b={S7.drawing!} start={CL.drawing + 3} {...typed('drawing', cc.drawing.length)} until={at('s2')} />
             <TypeReveal src={tex('s3')} b={S7.qty} start={CL.qty + 3} {...typed('qty', cc.qty.length)} clear={CL.qty + 1} until={at('s3')} />
@@ -202,23 +205,34 @@ const Price: React.FC = () => {
 };
 
 // ───────── the printed quote ─────────
-const PDF_KEYS = [{ f: 0, x: 397, y: 420, s: 1.2 }, { f: 30, x: 397, y: 420, s: 1.22 }, { f: 50, x: 520, y: 462, s: 2.35 }, { f: 110, x: 520, y: 462, s: 2.42 }];
+// generates top to bottom on the whole sheet → pushes in to the price → pulls back to the finished document
+const FULL = { x: 397, y: 713, s: 1.08 }; // whole A4 sheet: top edge at y 360, last text line above y 1480
+const PDF_KEYS = [{ f: 0, ...FULL }, { f: 88, ...FULL }, { f: 106, x: 520, y: 551, s: 2.35 }, { f: 134, x: 520, y: 551, s: 2.4 }, { f: 154, ...FULL }, { f: 400, ...FULL }];
+const GEN = [16, 64]; // frames in which the document writes itself
 const Pdf: React.FC = () => {
   const f = useCurrentFrame();
-  const cam = camPath(PDF_KEYS, f, EASE.smooth), P = W.pdf, up = ramp(f, 0, 18, EASE.snappy);
-  const box = { x: 551, y: 399, w: 48, h: 18 }, tot = P.totLines[2];
+  const cam = camPath(PDF_KEYS, f, EASE.smooth), P = W.pdf, up = ramp(f, 0, 16, EASE.snappy);
+  const box = { x: 551, y: 488, w: 48, h: 18 }, tot = P.totLines[2];
+  const gy = mix(100, 1040, ramp(f, GEN[0], GEN[1] - GEN[0], EASE.linear)), gen = f < GEN[1] + 6;
+  const back = ramp(f, 134, 14, EASE.out);
   return (
-    <Stage cy={55}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: P.sheet.w, height: P.sheet.h, zoom: cam.s, transform: `translate(${(540 / cam.s - cam.x).toFixed(3)}px, ${((1130 + (1 - up) * 1100) / cam.s - cam.y).toFixed(3)}px)`, borderRadius: 8, background: '#fff', boxShadow: `0 40px 120px rgba(0,0,0,0.8)` }}>
-        <Img src={staticFile('textures/mob/quote-pdf.png')} style={{ position: 'absolute', width: P.sheet.w, height: P.sheet.h, borderRadius: 8 }} />
-        <div style={{ position: 'absolute', left: tot.x - 6, top: tot.y + 2, width: (tot.w + 12) * ramp(f, 66, 12, EASE.out), height: tot.h - 2, borderRadius: 5, background: rgba(C.dykem, 0.18), mixBlendMode: 'multiply' }} />
+    <Stage cy={50}>
+      <div style={{ position: 'absolute', left: 0, top: 0, width: P.sheet.w, height: P.sheet.h, zoom: cam.s, transform: `translate(${(540 / cam.s - cam.x).toFixed(3)}px, ${((1130 + (1 - up) * 1500) / cam.s - cam.y).toFixed(3)}px)`, borderRadius: 6, background: '#fff', boxShadow: `0 0 90px ${rgba(ACC, 0.28)}, 0 40px 120px rgba(0,0,0,0.8)` }}>
+        <Img src={staticFile('textures/mob/quote-pdf.png')} style={{ position: 'absolute', width: P.sheet.w, height: P.sheet.h, borderRadius: 6 }} />
+        {gen ? (
+          <>
+            <div style={{ position: 'absolute', left: 0, right: 0, top: gy, bottom: 0, background: '#fff', borderRadius: '0 0 6px 6px' }} />
+            <div style={{ position: 'absolute', left: 60, right: 60, top: gy - 46, height: 46, opacity: f >= GEN[0] ? 1 - ramp(f, GEN[1], 6) : 0, background: `linear-gradient(${rgba(C.dykem, 0)}, ${rgba(C.dykem, 0.16)})`, borderBottom: `2.5px solid ${C.dykem}` }} />
+          </>
+        ) : null}
+        <div style={{ position: 'absolute', left: tot.x - 6, top: tot.y + 2, width: (tot.w + 12) * ramp(f, 118, 12, EASE.out), height: tot.h - 2, borderRadius: 5, background: rgba(C.dykem, 0.18), mixBlendMode: 'multiply' }} />
         <div style={{ position: 'absolute', left: box.x, top: box.y }}>
-          <Circle color={C.dykem} strokeWidth={2.6} iterations={2} seed={11} padding={{ top: 7, right: 7, bottom: 9, left: 10 }} progress={ramp(f, 48, 12, EASE.swift)}><div style={{ width: box.w, height: box.h }} /></Circle>
+          <Circle color={C.dykem} strokeWidth={2.6} iterations={2} seed={11} padding={{ top: 7, right: 7, bottom: 9, left: 10 }} progress={ramp(f, 104, 12, EASE.swift)}><div style={{ width: box.w, height: box.h }} /></Circle>
         </div>
-        <div style={{ position: 'absolute', left: box.x + box.w / 2, top: box.y + box.h + 18, transform: 'translateX(-50%)', opacity: ramp(f, 58, 7), whiteSpace: 'nowrap', padding: '4px 11px', borderRadius: 99, background: C.dykem, color: '#fff', fontWeight: 650, fontSize: 14 }}>{PRICE_TXT} / kom · iz kalkulacije</div>
+        <div style={{ position: 'absolute', left: box.x + box.w / 2, top: box.y + box.h + 18, transform: 'translateX(-50%)', opacity: ramp(f, 112, 7) * (1 - back), whiteSpace: 'nowrap', padding: '4px 11px', borderRadius: 99, background: C.dykem, color: '#fff', fontWeight: 650, fontSize: 14 }}>{PRICE_TXT} / kom · iz kalkulacije</div>
       </div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 610, background: `linear-gradient(${C.dPaper} 88%, ${rgba(C.dPaper, 0)})` }} />
-      <Head text={'Gotova ponuda.\n*Ispis i PDF.*'} f={f} from={3} top={210} size={124} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 356, background: `linear-gradient(${C.dPaper} 90%, ${rgba(C.dPaper, 0)})` }} />
+      <Head key={f < 136 ? 'a' : 'b'} text={f < 136 ? 'Gotova *ponuda.*' : 'Spremna *za kupca.*'} f={f} from={f < 136 ? 3 : 136} top={192} size={118} />
     </Stage>
   );
 };
@@ -290,7 +304,8 @@ const SFX = [
   ...ORDER.map((k, i) => sfx(F.calc + CL[k], i % 2 ? 'switch-click-quick.mp3' : 'click-camera.mp3', i % 2 ? 0.3 : 0.42, `tap ${k}`)),
   ...([['part', 11], ['drawing', 9], ['qty', 2], ['mat', 3], ['dimD', 2], ['dimL', 3], ['cycle', 2]] as [Key, number][]).map(([k, n]) => sfx(F.calc + CL[k] + 3, 'keyboard.mp3', 0.28, `type ${k}`, n * PER + 2)),
   sfx(F.price, 'impact-deep-whoosh.mp3', 0.42, 'the price'), sfx(F.price + 14, 'sparkle-touch.mp3', 0.35, 'circle', 40),
-  sfx(F.pdf + 4, 'transition-soft.mp3', 0.36, 'sheet'), sfx(F.pdf + 42, 'swoosh-quick.mp3', 0.3, 'push to the price'),
+  sfx(F.pdf + 4, 'transition-soft.mp3', 0.36, 'sheet'), sfx(F.pdf + GEN[0], 'keyboard.mp3', 0.26, 'document writes itself', GEN[1] - GEN[0]), sfx(F.pdf + GEN[1], 'sparkle-touch.mp3', 0.3, 'document done', 36),
+  sfx(F.pdf + 98, 'swoosh-quick.mp3', 0.3, 'push to the price'), sfx(F.pdf + 144, 'swoosh-quick.mp3', 0.26, 'back to the whole quote'),
   ...[0, 1, 2, 3, 4].map((i) => sfx(F.tour + Math.round(i * PB), 'swoosh-quick.mp3', 0.32, `page ${i + 1}`)),
   sfx(F.outro, 'riser-cine.mp3', 0.3, 'riser', 24), sfx(F.outro + 2, 'impact-deep-whoosh.mp3', 0.4, 'logo'), sfx(F.outro + 26, 'sparkle-touch.mp3', 0.34, 'tagline', 50), sfx(F.outro + 46, 'click-camera.mp3', 0.4, 'call to action'),
 ];

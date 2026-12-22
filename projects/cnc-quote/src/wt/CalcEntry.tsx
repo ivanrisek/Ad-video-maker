@@ -134,6 +134,9 @@ export const CalcEntry: React.FC = () => {
       <SpeedBlur vx={-(c1.x - c0.x) * cam.s} vy={-(c1.y - c0.y) * cam.s} amount={0.04} max={3}>
         <World cam={cam} h={PAGE_H}>
           <Img src={staticFile(tex(st))} style={{ position: 'absolute', width: 1920, height: 'auto' }} />
+          {/* the captured keyboard-focus outline on the −/+ buttons, covered with the clean state */}
+          {st === 's2' ? <Patch src={tex('s1')} b={{ x: G.qty.x - 50, y: G.qty.y - 8, w: 58, h: G.qty.h + 16 }} /> : null}
+          {st === 's3' ? <Patch src={tex('s1')} b={{ x: G.qty.x + G.qty.w - 8, y: G.qty.y - 8, w: 58, h: G.qty.h + 16 }} /> : null}
           {/* part + drawing (both live in state s2) */}
           <TypeReveal src={tex('s2')} pageH={PAGE_H} b={G.part} f={f} start={CL.part + 3} {...typed('part', C_.part.length)} caret={f < CL.drawing} until={SWAP.s2} />
           <TypeReveal src={tex('s2')} pageH={PAGE_H} b={G.drawing!} f={f} start={CL.drawing + 3} {...typed('drawing', C_.drawing.length)} until={SWAP.s2} />

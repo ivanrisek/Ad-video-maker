@@ -34,7 +34,7 @@ const at = (frame: number, src: string) => Math.round(frame - (LEAD[src] ?? 0) -
 const TOUR_END = PAGE_TOUR_BEATS;
 const CARD_END = TOUR_END + 5;
 const CALC_END = CARD_END + CALC_ENTRY_BEATS;
-const PDF_END = CALC_END + 8;
+const PDF_END = CALC_END + 11;
 export const WT_SHOTS = {
   engrave: { from: 0, duration: INTRO },
   brand: { from: INTRO, duration: 100 },
@@ -50,7 +50,7 @@ const S = WT_SHOTS;
 const STAMP = beatF(PDF_END + 3);
 const CARD_TEXT = 'Upišite dio. / Cijena se računa *odmah.*';
 // the price per piece calculated on the previous shot, circled on the printed quote (measured on quote-pdf.png)
-const PDF_PRICE = { box: { x: 551, y: 399, w: 48, h: 18 }, label: `${WT.states.find((s) => s.name === 's7')!.priceText.replace('€', ' €')} / kom · iz kalkulacije` };
+const PDF_PRICE = { box: { x: 551, y: 488, w: 48, h: 18 }, label: `${WT.states.find((s) => s.name === 's7')!.priceText.replace('€', ' €')} / kom · iz kalkulacije` };
 const TAGLINE = 'Od upisa dijela do gotove ponude.';
 
 const c = (k: keyof typeof CL) => S.calc.from + CL[k];
@@ -87,6 +87,7 @@ export const WT_SFX: Sfx[] = [
   sfx(c('save') + 6, 'sparkle-touch.mp3', 0.4, 'saved toast', 40),
   sfx(S.pdf.from + 2, 'transition-soft.mp3', 0.36, 'quote sheet in'),
   sfx(S.pdf.from + 8, 'keyboard.mp3', 0.28, 'document writes itself', 45),
+  sfx(S.pdf.from + 118, 'swoosh-quick.mp3', 0.26, 'back to the whole quote'),
   sfx(STAMP, 'riser-cine.mp3', 0.36, 'riser peaks into the stamp', 30),
   sfx(STAMP, 'impact-deep-whoosh.mp3', 0.4, 'logo stamp (film peak)'),
   sfx(S.outro.from + 58, 'sparkle-touch.mp3', 0.38, 'rule + tagline glint', 50),

@@ -56,8 +56,10 @@ const hermite = (xs: number[], ys: number[]) => {
 // with a highlighted price: after the full-sheet view the camera pushes in on the price row + totals
 const ANCHORS_PRICE: (Cam & { frame: number })[] = [
   ...ANCHORS.slice(0, 3),
-  { frame: 84, cx: 545, cy: 455, zoom: 1.62, rotX: 2, rotY: -4 },
-  { frame: 116, cx: 548, cy: 458, zoom: 1.68, rotX: 2, rotY: -3 },
+  { frame: 84, cx: 545, cy: 544, zoom: 1.62, rotX: 2, rotY: -4 },
+  { frame: 108, cx: 548, cy: 547, zoom: 1.68, rotX: 2, rotY: -3 },
+  { frame: 130, cx: 397, cy: 566, zoom: 0.9, rotX: 0, rotY: 0 }, // back out: the whole finished quote
+  { frame: 160, cx: 397, cy: 566, zoom: 0.91, rotX: 0, rotY: 0 },
 ];
 const curvesFor = (A: (Cam & { frame: number })[]) => Object.fromEntries(KEYS.map((k) => [k, hermite(A.map((a) => a.frame), A.map((a) => a[k]))])) as Record<keyof Cam, (x: number) => number>;
 const CURVES = curvesFor(ANCHORS);
@@ -129,7 +131,7 @@ export const PdfReveal: React.FC<{ src?: string; P?: PdfLayout; price?: PriceMar
                     <div style={{ width: price.box.w, height: price.box.h }} />
                   </Circle>
                 </div>
-                <div style={{ position: 'absolute', left: price.box.x + price.box.w / 2, top: price.box.y + price.box.h + 20, transform: `translate(-50%, ${((1 - tagIn) * 8).toFixed(2)}px)`, opacity: tagIn,
+                <div style={{ position: 'absolute', left: price.box.x + price.box.w / 2, top: price.box.y + price.box.h + 20, transform: `translate(-50%, ${((1 - tagIn) * 8).toFixed(2)}px)`, opacity: tagIn * interpolate(frame, [108, 118], [1, 0], clamp),
                   whiteSpace: 'nowrap', padding: '4px 10px', borderRadius: 999, background: C.dykem, color: '#fff', fontFamily: 'Archivo, sans-serif', fontWeight: 600, fontSize: 12.5, letterSpacing: 0.2,
                   boxShadow: `0 4px 14px ${rgba(C.dykem, 0.35)}` }}>{price.label}</div>
               </>
