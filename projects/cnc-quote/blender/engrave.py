@@ -260,7 +260,7 @@ def render(f):
         spin.rotation_euler = (0, 0, -(f * 2.399 + df * 5.6)); spin.keyframe_insert('rotation_euler', frame=f + df)
     lin(rig); lin(spin)
     for o in spin.children: o.cycles.use_motion_blur = True; o.cycles.motion_steps = 4
-    sc.frame_set(f); sc.render.filepath = f'{A.out}/{f:04d}.jpg'; cy.seed = f; bpy.ops.render.render(write_still=True)
+    sc.frame_set(f); sc.render.filepath = f'{A.out}/{f:04d}.jpg'; cy.seed = f; cy.samples = A.spp if sh == 2 else max(8, round(A.spp * .65)); bpy.ops.render.render(write_still=True)
 fr = []
 for r in A.frames.split(','):
     a, _, b = r.partition('-'); fr += range(int(a), int(b or a) + 1)
