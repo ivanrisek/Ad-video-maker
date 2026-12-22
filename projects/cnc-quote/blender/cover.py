@@ -96,6 +96,7 @@ fine_patch()
 
 ''')
 src = src.replace("b2.inputs['Roughness'].default_value = .30", "b2.inputs['Roughness'].default_value = float(os.environ.get('RO', .42))").replace("(.010, .011, .014), .36", "(.006, .007, .010), .30")
+a_ = "(40, 62), (40, 760)"; assert a_ in src; src = src.replace(a_, "(40, 62), (40, 82), (39, 82.05), (39, 111.95), (40, 112), (40, 760)")   # room for the engraved band
 i = src.index("def smooth_tool"); src = src[:i] + '''
 E0 = lambda k, d: float(os.environ.get(k, d))
 TIP = w3((690 + 254 + 6, 785 + 254 + 4), -.45)
@@ -112,6 +113,18 @@ rig.location = tuple(TIP * MM); spin.rotation_mode = 'XYZ'
 for df in (-.5, .5): spin.rotation_euler = (0, 0, -df * 1.6); spin.keyframe_insert('rotation_euler', frame=f + df)
 lin(spin)
 for o in spin.children: o.cycles.use_motion_blur = True; o.cycles.motion_steps = 4
+# maker's mark cut into the spindle, just above the black ring: a full band of the housing with real grooves
+tm_ = np.array(Image.open(ROOT + '/public/textures/engrave/spindle-text.png').convert('L')).astype('f') / 255; tm_ = nd.gaussian_filter(tm_, .8); th_, tw_ = tm_.shape
+sdt = (nd.distance_transform_edt(tm_ > .5) - nd.distance_transform_edt(tm_ <= .5)) * .05
+phi = np.concatenate([(np.arange(tw_) - tw_ / 2 + .5) * .05 / 40, np.linspace(30.1 / 40, 2 * math.pi - 30.1 / 40, 150)]); hz = 112 - (np.arange(th_) + .5) * .05; hz[0] = 112; hz[-1] = 82
+rr = np.full((th_, len(phi)), 40., 'f'); rr[:, :tw_] -= np.clip(sdt * 2.4, 0, .34) - .02 * np.exp(-((sdt + .06) / .04) ** 2)
+sv_ = np.stack([rr * np.sin(phi), -rr * np.cos(phi), np.repeat(hz[:, None], len(phi), 1)], -1) * MM
+nc = len(phi); I_ = np.arange(th_ * nc).reshape(th_, nc); J_ = np.roll(I_, -1, 1); q_ = np.stack([I_[:-1], I_[1:], J_[1:], J_[:-1]], -1).reshape(-1, 4).astype('i')
+bm_ = bpy.data.meshes.new('band'); bm_.vertices.add(th_ * nc); bm_.vertices.foreach_set('co', sv_.astype('f').ravel()); bm_.loops.add(q_.size); bm_.loops.foreach_set('vertex_index', q_.ravel()); bm_.polygons.add(len(q_)); bm_.polygons.foreach_set('loop_start', np.arange(0, q_.size, 4, dtype='i')); bm_.polygons.foreach_set('use_smooth', np.ones(len(q_), bool)); bm_.update()
+av = np.zeros((th_, nc), 'f'); av[:, :tw_] = np.clip(sdt / .05 + .6, 0, 1); bm_.attributes.new('cut', 'FLOAT', 'POINT').data.foreach_set('value', av.ravel())
+mb = M['body'].copy(); tb = mb.node_tree; b0 = next(n for n in tb.nodes if n.type == 'BSDF_PRINCIPLED'); bc = tb.nodes.new('ShaderNodeBsdfPrincipled'); bc.inputs['Base Color'].default_value = (.86, .87, .88, 1); bc.inputs['Metallic'].default_value = 1; bc.inputs['Roughness'].default_value = .45
+ca = tb.nodes.new('ShaderNodeAttribute'); ca.attribute_name = 'cut'; cm = tb.nodes.new('ShaderNodeMixShader'); tb.links.new(ca.outputs['Fac'], cm.inputs[0]); tb.links.new(b0.outputs[0], cm.inputs[1]); tb.links.new(bc.outputs[0], cm.inputs[2]); tb.links.new(cm.outputs[0], next(n for n in tb.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
+bm_.materials.append(mb); bo_ = bpy.data.objects.new('band', bm_); sc.collection.objects.link(bo_); bo_.parent = rig; bo_.cycles.use_motion_blur = False
 # tipped-over mini spray can: +z = valve end, +x = where the nozzle sprays (left, onto the logo), +y = up
 def soiled(m, lo=.60):   # dried paint specks on the metal
     t = m.node_tree; b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED'); o_ = next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL'); pb = t.nodes.new('ShaderNodeBsdfPrincipled'); pb.inputs['Base Color'].default_value = BLUE; pb.inputs['Roughness'].default_value = .4
@@ -144,7 +157,9 @@ cam.dof.focus_distance = float((Vector((0, .035, 0)) - co_cam.location).dot(dr.n
 KEY.location = tuple(np.array((E('KX', -420), E('KY', 480), 520)) * MM); KEY.rotation_euler = (-KEY.location).to_track_quat('-Z', 'Y').to_euler(); KEY.data.energy = E('KE', 9)
 mp.inputs['Rotation'].default_value = (0, 0, math.radians(E('HR', 200))); bg.inputs[1].default_value = E('BG', .45)
 sc.render.resolution_percentage = round(100 * A.scale); cy.samples = A.spp; sc.frame_set(f); sc.render.filepath = A.out + '/cover.jpg'
-if E('STRIP', 0): sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = 0, 1, 0, .31; sc.render.filepath = A.out + '/strip.png'; sc.render.image_settings.file_format = 'PNG'   # only the maker logo
+PART = os.environ.get('STRIP', '')
+if PART: sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x = 0, 1; sc.render.border_min_y, sc.render.border_max_y = (0, .31) if PART == 'bottom' else (.60, 1); sc.render.filepath = A.out + f'/strip-{PART}.png'; sc.render.image_settings.file_format = 'PNG'
+else: [os.remove(A.out + f'/strip-{q}.png') for q in ('bottom', 'top') if os.path.exists(A.out + f'/strip-{q}.png')]
 bpy.ops.render.render(write_still=True)
 '''
 __file__ = HERE + '/engrave.py'
@@ -153,8 +168,10 @@ exec(compile(src, 'cover', 'exec'))
 # light grade: black point, soft vignette, a little sharpening; saved without metadata
 from PIL import ImageFilter
 base = Image.open(A.out + '/cover.jpg').convert('RGB')
-if E('STRIP', 0):
-    st = Image.open(A.out + '/strip.png').convert('RGB').resize(base.size) ; h_ = base.height; m_ = Image.fromarray((np.clip((np.arange(h_) / h_ - .70) / .025, 0, 1) * 255).astype('uint8')[:, None].repeat(base.width, 1)); base.paste(st, (0, 0), m_)   # upper part unchanged
+for q in ('bottom', 'top'):
+    if not os.path.exists(A.out + f'/strip-{q}.png'): continue
+    st = Image.open(A.out + f'/strip-{q}.png').convert('RGB').resize(base.size); h_ = base.height; y_ = np.arange(h_) / h_; ma_ = np.clip((y_ - .70) / .025, 0, 1) if q == 'bottom' else np.clip((.385 - y_) / .025, 0, 1)
+    base.paste(st, (0, 0), Image.fromarray((ma_ * 255).astype('uint8')[:, None].repeat(base.width, 1)))
 a = np.asarray(base).astype(float) / 255; h, w = a.shape[:2]; y, x = np.mgrid[:h, :w]
 a = np.clip((a - .025) / .93, 0, 1) ** 1.06 * (1 - .28 * np.clip((((x / w - .5) / .72) ** 2 + ((y / h - .52) / .66) ** 2) - .25, 0, 1))[..., None]
 Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8')).filter(ImageFilter.UnsharpMask(1.6, 55, 2)).save(A.out + '/cover-graded.jpg', quality=95, subsampling=0)
