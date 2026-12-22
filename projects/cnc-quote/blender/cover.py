@@ -7,13 +7,13 @@ def swap(a, b, new):
     i = src.index(a); j = src.index(b, i); src = src[:i] + new + src[j:]
 swap("mask = np.array(Image.open", "# ───────── scene", '''W, H = 1700, 3400; K = 2
 im = np.array(Image.open(ROOT + '/public/textures/engrave/cover-mask.png').convert('L')).astype('f') / 255
-lg = Image.open(ROOT + '/public/textures/engrave/mask.png').convert('L').crop((150, 475, 1898, 1100)).resize((450, 212), 3)   # RISEK logo as traced for the film
-im[2250:] = 0; im[2372:2584, 425:875] = np.clip(np.array(lg).astype('f') / 255 * 1.15, 0, 1)
+lgf = Image.open(ROOT + '/public/textures/engrave/mask.png').convert('L').crop((150, 475, 1898, 1100)); LX, LY, LW, LH = 425, 2366, 450, 262   # RISEK logo, stretched to cancel the camera's foreshortening
+im[2250:] = 0; IMP = im.copy(); IMP[LY:LY + LH, LX:LX + LW] = np.asarray(lgf.resize((LW, LH), 3)).astype('f') / 255   # laser-marked: full-resolution texture in the material, no relief
 dot = np.array(Image.open(ROOT + '/public/textures/engrave/cover-dot.png').convert('L')).astype('f') / 255
 sm = nd.zoom(im, K, order=1); sm[:2250 * K] = nd.gaussian_filter(sm[:2250 * K], 1.0)
 # spray paint: a burst from the tipped can over the right part of the maker logo; coverage 0..1 + film thickness
 from PIL import ImageDraw
-gp = np.random.default_rng(8); PC = np.array((848., 2528.)); NZ = np.array((1078., 2218.))   # centre of the burst, nozzle (plate px)
+gp = np.random.default_rng(8); PC = np.array((908., 2572.)); NZ = np.array((1128., 2262.))   # centre of the burst, nozzle (plate px)
 Yp, Xp = np.mgrid[:H, :W]; ang = np.arctan2(Yp - PC[1], Xp - PC[0]); wob = nd.gaussian_filter(gp.normal(size=(H // 10, W // 10)), 3); wob = nd.zoom(wob / wob.std(), 10, order=1)
 rad = np.hypot((Xp - PC[0]) / 1.12, Yp - PC[1]) + 16 * wob
 core = np.clip((140 - rad) / 100, 0, 1) ** 1.2 * .93
@@ -27,22 +27,28 @@ for _ in range(22):   # flung droplets with a tail
     a_ = gp.random() * 6.283; q_ = 170 + 150 * gp.random(); l_ = 10 + 34 * gp.random(); u_ = np.array((math.cos(a_), math.sin(a_))); p_ = PC + u_ * q_; e_ = 2.2 + 3 * gp.random()
     dr_.line([tuple(2 * p_), tuple(2 * (p_ + u_ * l_))], fill=255, width=max(2, round(e_ * 1.3))); p_ = p_ + u_ * l_; dr_.ellipse([*(2 * (p_ - e_)), *(2 * (p_ + e_))], fill=255)
 for dx_, dy_, e_ in ((0, 0, 21), (-17, 9, 15), (14, 15, 13), (-30, 24, 7), (6, 34, 5)): x_, y_ = NZ + (dx_, dy_); dr_.ellipse([2 * (x_ - e_ * 1.2), 2 * (y_ - e_), 2 * (x_ + e_ * 1.2), 2 * (y_ + e_)], fill=255)   # drip under the nozzle
-drops = np.array(ly.resize((W, H), 3)).astype('f') / 255;  THK = .035 * core + .16 * nd.gaussian_filter(drops, 1.6) + .22 * nd.gaussian_filter(drops, 6) * drops
-PNT = np.maximum(core * (1 - .62 * (im > .45)), drops * (1 - .45 * (im > .45)))   # thinner over the bright metal: the logo stays readable
+drops = np.array(ly.resize((W, H), 3)).astype('f') / 255
+THKF = lambda drops: .035 * core + .16 * nd.gaussian_filter(drops, 1.6) + .22 * nd.gaussian_filter(drops, 6) * drops
+PNT = np.maximum(core * (1 - .62 * (IMP > .45)), drops * (1 - .45 * (IMP > .45)))
+tx_ = np.zeros((H, W), 'f'); tx_[2558:2598, LX:LX + LW] = IMP[2558:2598, LX:LX + LW] > .3; tx_ = np.clip(nd.gaussian_filter(nd.binary_dilation(tx_ > 0, iterations=7).astype('f'), 3), 0, 1); PNT *= 1 - .8 * tx_; drops *= 1 - .8 * tx_   # keep the small TECHNOLOGY line legible
+#   # thinner over the bright metal: the logo stays readable
 sd = nd.distance_transform_edt(sm > .5) - nd.distance_transform_edt(sm <= .5)
 fine = np.zeros(sm.shape, 'f'); fine[2250 * K:] = 1   # shallow, crisp cut for the small logo
 prof = np.where(fine > 0, .55 * np.clip((sd + 1) / 2, 0, 1), np.clip((sd + 1) / 3.5, 0, 1)); burr = np.exp(-((sd + 3.0) / 1.8) ** 2) * (.6 + .8 * nd.gaussian_filter(rng.normal(size=sm.shape), 3) * 6)
 scal = np.sin(sd * .8) * .5 + nd.gaussian_filter(rng.normal(size=sm.shape), 1.2) * 1.2
 ''')
 swap("def cut_state(s):", "box('plate'", '''z = (-.45 + .007 * scal) * prof + .03 * burr * (sd < 0) * (1 - fine)
-co[..., 2] = (z[::K, ::K] + THK) * MM; me.vertices.foreach_set('co', co.ravel())
+co[..., 2] = (z[::K, ::K] + THKF(drops)) * MM; me.vertices.foreach_set('co', co.ravel())
 me.attributes['alu'].data.foreach_set('value', np.where(fine > 0, np.clip((sd + .6) / 1.4, 0, 1), np.clip((sd + 2.2) / 2, 0, 1))[::K, ::K].astype('f').ravel())
 me.attributes.new('dot', 'FLOAT', 'POINT').data.foreach_set('value', np.clip(nd.maximum_filter(dot, 5) * (sd[::K, ::K] > 1.5), 0, 1).astype('f').ravel()); me.update()
 b3 = t.nodes.new('ShaderNodeBsdfPrincipled'); b3.inputs['Base Color'].default_value = (.03, .50, .72, 1); b3.inputs['Roughness'].default_value = .22; b3.inputs['Emission Color'].default_value = (.03, .50, .72, 1); b3.inputs['Emission Strength'].default_value = .35
 ta = t.nodes.new('ShaderNodeAttribute'); ta.attribute_name = 'dot'; m2 = t.nodes.new('ShaderNodeMixShader'); t.links.new(ta.outputs['Fac'], m2.inputs[0]); t.links.new(mx.outputs[0], m2.inputs[1]); t.links.new(b3.outputs[0], m2.inputs[2])
 me.attributes.new('paint', 'FLOAT', 'POINT').data.foreach_set('value', PNT.astype('f').ravel()); me.update()
 BLUE = (.016, .046, .54, 1); b4 = t.nodes.new('ShaderNodeBsdfPrincipled'); b4.inputs['Base Color'].default_value = BLUE; b4.inputs['Roughness'].default_value = .30; b4.inputs['Specular IOR Level'].default_value = .6
-tp = t.nodes.new('ShaderNodeAttribute'); tp.attribute_name = 'paint'; m3 = t.nodes.new('ShaderNodeMixShader'); t.links.new(tp.outputs['Fac'], m3.inputs[0]); t.links.new(m2.outputs[0], m3.inputs[1]); t.links.new(b4.outputs[0], m3.inputs[2])
+tp = t.nodes.new('ShaderNodeAttribute'); tp.attribute_name = 'paint'; m3 = t.nodes.new('ShaderNodeMixShader'); t.links.new(tp.outputs['Fac'], m3.inputs[0]); lp = A.out + '/logo-mask.png'; lgf.point(lambda v: v).save(lp); lim = t.nodes.new('ShaderNodeTexImage'); lim.image = bpy.data.images.load(lp); lim.image.colorspace_settings.name = 'Non-Color'; lim.extension = 'CLIP'; lim.interpolation = 'Cubic'
+uvn = t.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'uv'; mpl = t.nodes.new('ShaderNodeMapping'); mpl.inputs['Scale'].default_value = (W / LW, H / LH, 1); mpl.inputs['Location'].default_value = (-LX / LW, -(H - LY - LH) / LH, 0); t.links.new(uvn.outputs[0], mpl.inputs[0]); t.links.new(mpl.outputs[0], lim.inputs[0])
+bl = t.nodes.new('ShaderNodeBsdfPrincipled'); bl.inputs['Base Color'].default_value = (.66, .67, .69, 1); bl.inputs['Metallic'].default_value = .7; bl.inputs['Roughness'].default_value = .45
+ml = t.nodes.new('ShaderNodeMixShader'); t.links.new(lim.outputs[0], ml.inputs[0]); t.links.new(m2.outputs[0], ml.inputs[1]); t.links.new(bl.outputs[0], ml.inputs[2]); t.links.new(ml.outputs[0], m3.inputs[1]); t.links.new(b4.outputs[0], m3.inputs[2])
 t.links.new(m3.outputs[0], next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
 
 ''')
@@ -69,7 +75,7 @@ def soiled(m, lo=.60):   # dried paint specks on the metal
     no = t.nodes.new('ShaderNodeTexNoise'); no.inputs['Scale'].default_value = 330; no.inputs['Detail'].default_value = 6; tc_ = t.nodes.new('ShaderNodeTexCoord'); t.links.new(tc_.outputs['Object'], no.inputs['Vector'])
     mr = t.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = lo; mr.inputs[2].default_value = lo + .02; t.links.new(no.outputs[0], mr.inputs[0]); mm = t.nodes.new('ShaderNodeMixShader'); t.links.new(mr.outputs[0], mm.inputs[0]); t.links.new(b.outputs[0], mm.inputs[1]); t.links.new(pb.outputs[0], mm.inputs[2]); t.links.new(mm.outputs[0], o_.inputs[0]); return m
 tin = soiled(mat('tin', (.72, .73, .74), .22, noise=.06, nscale=300)); wht = soiled(mat('wht', (.80, .81, .82), .38, metal=0), .56); blu = mat('blu', BLUE[:3], .3, metal=0)
-lab = mat('lab', (1, 1, 1), .27, metal=0); lt = lab.node_tree; li = lt.nodes.new('ShaderNodeTexImage'); li.image = bpy.data.images.load(ROOT + '/public/textures/engrave/can-label.png'); lb = next(n for n in lt.nodes if n.type == 'BSDF_PRINCIPLED'); lt.links.new(li.outputs[0], lb.inputs['Base Color']); lb.inputs['Coat Weight'].default_value = .5; lb.inputs['Coat Roughness'].default_value = .12
+lab = mat('lab', (1, 1, 1), .27, metal=0); lt = lab.node_tree; li = lt.nodes.new('ShaderNodeTexImage'); li.image = bpy.data.images.load(ROOT + '/public/textures/engrave/can-label.png'); lb = next(n for n in lt.nodes if n.type == 'BSDF_PRINCIPLED'); gm = lt.nodes.new('ShaderNodeMix'); gm.data_type = 'RGBA'; gm.blend_type = 'MULTIPLY'; gm.inputs[0].default_value = 1; gm.inputs[7].default_value = (.50, .50, .52, 1); lt.links.new(li.outputs[0], gm.inputs[6]); lt.links.new(gm.outputs[2], lb.inputs['Base Color']); lb.inputs['Coat Weight'].default_value = .5; lb.inputs['Coat Roughness'].default_value = .12
 can = [lathe('cb', [(11, .6), (12.4, 0), (13.1, .4), (13.3, 1), (13.1, 1.7), (12.9, 2.1), (13, 2.3)], tin), lathe('body', [(13, 2.2), (13, 62)], lab, n=160),
   lathe('dome', [(13, 61.9), (13.25, 62.2), (13.35, 62.9), (13.2, 63.6), (12.6, 63.9), (12.1, 64.4), (11, 66.4), (9.4, 68.2), (8.1, 69.0), (7.9, 69.4), (8.3, 69.9), (8.4, 70.6), (8.1, 71.2), (7.5, 71.3), (7.0, 70.7), (6.6, 69.9), (3.4, 69.7), (3.0, 70.6), (2.4, 71.2), (1.6, 71.3), (1.6, 73.4)], tin, n=160),
   lathe('act', [(3.9, 72.6), (4.4, 72.9), (4.5, 73.4), (4.35, 78.6), (4.0, 79.5), (3.3, 79.8), (1.5, 79.5)], wht), lathe('ins', [(.35, -.2), (.45, .5), (1.25, .5), (1.4, .3), (1.4, -1)], blu, n=48)]
@@ -84,8 +90,8 @@ for po in bm.polygons:
             if ul.data[l].uv[0] < .5: ul.data[l].uv[0] += 1
 from mathutils import Matrix
 th = math.radians(E0('CA', 16)); zc = np.array((-math.sin(th), math.cos(th), 0)); xc = np.array((-math.cos(th), -math.sin(th), 0)); yc = np.cross(zc, xc)
-org = np.array((E0('CX', 29), E0('CY', -50), 13.35)) - zc * 76.6
-cr = bpy.data.objects.new('can', None); sc.collection.objects.link(cr); cr.matrix_world = Matrix([[xc[i] , yc[i], zc[i], org[i] * MM] for i in range(3)] + [[0, 0, 0, 1]])
+SC = E0('CS', .84); org = np.array((E0('CX', 34), E0('CY', -55), 13.35 * SC)) - zc * 76.6 * SC
+cr = bpy.data.objects.new('can', None); sc.collection.objects.link(cr); cr.matrix_world = Matrix([[xc[i] * SC, yc[i] * SC, zc[i] * SC, org[i] * MM] for i in range(3)] + [[0, 0, 0, 1]])
 for o in can: o.parent = cr
 E = lambda k, d: float(os.environ.get(k, d))
 az, el, d = E('AZ', 0), E('EL', 44), E('DIST', 640); t_ = np.array((E('TX', 0), E('TY', 39), 0)); a, l = math.radians(az), math.radians(el)
