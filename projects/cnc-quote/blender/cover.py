@@ -9,7 +9,38 @@ swap("mask = np.array(Image.open", "# ───────── scene", '''W, 
 im = np.array(Image.open(ROOT + '/public/textures/engrave/cover-mask.png').convert('L')).astype('f') / 255
 lgf = Image.open(ROOT + '/public/textures/engrave/mask.png').convert('L').crop((150, 475, 1898, 1100)); LX, LY, LW, LH = 425, 2366, 450, 262   # RISEK logo, stretched to cancel the camera's foreshortening
 im[2250:] = 0; IMP = im.copy(); IMP[LY:LY + LH, LX:LX + LW] = np.asarray(lgf.resize((LW, LH), 3)).astype('f') / 255   # laser-marked: full-resolution texture in the material, no relief
+# circuit traces in the style of the RISEK "S": from the maker logo, around the lettering, up to the Q mark (plate px, 45° bends, ring at the end)
+ROOTED = [[(647, 2380), (647, 2117), (540, 2010)],   # these grow out of the logo's own ring nodes, thin like its lines, then widen
+  [(634.7, 2401), (634.7, 2310), (508.7, 2184), (470, 2184), (410, 2124), (410, 2010)],
+  [(622.6, 2421), (622.6, 2350), (500.6, 2228), (400, 2228), (322, 2150), (322, 1610), (270, 1558), (270, 1182), (340, 1112), (340, 960)],
+  [(659.8, 2401), (659.8, 2254), (759.8, 2154), (900, 2154), (990, 2064), (990, 2004)],
+  [(671.2, 2421), (671.2, 2311), (770.2, 2212), (980, 2212), (1040, 2152), (1300, 2152), (1378, 2074), (1378, 1610), (1430, 1558), (1430, 1182), (1360, 1112), (1360, 950)],
+  [(599.5, 2474), (599.5, 2397), (479.5, 2277), (370, 2277)], [(682, 2459), (682, 2366), (778, 2270), (930, 2270)]]
+TRACES = [[(647, 2170), (740, 2077), (740, 2010)],
+  [(716, 938), (580, 938), (480, 838), (480, 770)], [(730, 984), (610, 984), (530, 1064), (420, 1064)], [(728, 892), (650, 892), (570, 812), (570, 782)],
+  [(1010, 1090), (1110, 1090), (1200, 1000), (1200, 850)], [(1000, 1130), (1250, 1130), (1290, 1090), (1290, 1030)],
+  [(270, 1100), (270, 632), (340, 562), (340, 420)], [(1430, 1100), (1430, 652), (1360, 582), (1360, 430)], [(300, 900), (300, 720), (400, 620), (470, 620)], [(1400, 880), (1400, 760), (1310, 670), (1240, 670)]]
+from PIL import ImageDraw
+def draw_traces(size, sc_, ox, oy):   # plate px → an image of the given size (scale sc_, origin ox, oy)
+    img = Image.new('L', size); d = ImageDraw.Draw(img)
+    for q_, root in [(q, 1) for q in ROOTED] + [(q, 0) for q in TRACES]:
+        L_ = 0
+        for (a, b), (a2, b2) in zip(q_, q_[1:]):
+            n_ = max(1, int(math.hypot(a2 - a, b2 - b) * 2))
+            for k_ in range(n_ + 1):
+                x, y = a + (a2 - a) * k_ / n_, b + (b2 - b) * k_ / n_; g_ = L_ + math.hypot(x - a, y - b); w_ = (2.4 + 4.1 * min(1, g_ / 170) if root else 6.5) / 2
+                d.ellipse([(x - w_ - ox) * sc_, (y - w_ - oy) * sc_, (x + w_ - ox) * sc_, (y + w_ - oy) * sc_], fill=255)
+            L_ += math.hypot(a2 - a, b2 - b)
+    for q_ in ROOTED + TRACES:
+        a, b = q_[-1]
+        for r_, c_ in ((17, 255), (9, 0)): d.ellipse([(a - r_ - ox) * sc_, (b - r_ - oy) * sc_, (a + r_ - ox) * sc_, (b + r_ - oy) * sc_], fill=c_)
+    return img
+TR = np.array(draw_traces((W * 2, H * 2), 2, 0, 0).resize((W, H), 3)).astype('f') / 255
+keep = np.ones((H, W), 'f'); keep[:2250][nd.binary_dilation(im[:2250] > .3, iterations=20)] = 0; keep[2350:] = 0; TR *= keep; im = np.maximum(im, TR)   # never closer than 2 mm to the lettering; below y 2350 the laser texture takes over
 dot = np.array(Image.open(ROOT + '/public/textures/engrave/cover-dot.png').convert('L')).astype('f') / 255
+TOP = 2300; SX = lgf.width / LW; cv_ = Image.new('L', (lgf.width, round((LY + LH - TOP) * SX)))
+ln_ = np.asarray(draw_traces(cv_.size, SX, LX, TOP)).astype('f') * np.clip((np.arange(cv_.height)[:, None] / SX + TOP - 2315) / 40, 0, 1)
+cv_.paste(lgf.resize((lgf.width, round(LH * SX)), 3), (0, round((LY - TOP) * SX))); LASER = Image.fromarray(np.maximum(np.asarray(cv_).astype('f'), ln_ * .92).astype('uint8'))   # logo + the roots of its traces, laser marked
 sm = nd.zoom(im, K, order=1); sm[:2250 * K] = nd.gaussian_filter(sm[:2250 * K], 1.0)
 # spray paint: a burst from the tipped can over the right part of the maker logo; coverage 0..1 + film thickness
 from PIL import ImageDraw
@@ -33,20 +64,20 @@ PNT = np.maximum(core * (1 - .62 * (IMP > .45)), drops * (1 - .45 * (IMP > .45))
 tx_ = np.zeros((H, W), 'f'); tx_[2558:2598, LX:LX + LW] = IMP[2558:2598, LX:LX + LW] > .3; tx_ = np.clip(nd.gaussian_filter(nd.binary_dilation(tx_ > 0, iterations=7).astype('f'), 3), 0, 1); PNT *= 1 - .8 * tx_; drops *= 1 - .8 * tx_   # keep the small TECHNOLOGY line legible
 #   # thinner over the bright metal: the logo stays readable
 sd = nd.distance_transform_edt(sm > .5) - nd.distance_transform_edt(sm <= .5)
-fine = np.zeros(sm.shape, 'f'); fine[2250 * K:] = 1   # shallow, crisp cut for the small logo
+fine = np.zeros(sm.shape, 'f'); fine[2360 * K:] = 1   # shallow, crisp cut for the small logo
 prof = np.where(fine > 0, .55 * np.clip((sd + 1) / 2, 0, 1), np.clip((sd + 1) / 3.5, 0, 1)); burr = np.exp(-((sd + 3.0) / 1.8) ** 2) * (.6 + .8 * nd.gaussian_filter(rng.normal(size=sm.shape), 3) * 6)
 scal = np.sin(sd * .8) * .5 + nd.gaussian_filter(rng.normal(size=sm.shape), 1.2) * 1.2
 ''')
 swap("def cut_state(s):", "box('plate'", '''z = (-.45 + .007 * scal) * prof + .03 * burr * (sd < 0) * (1 - fine)
 co[..., 2] = (z[::K, ::K] + THKF(drops)) * MM; me.vertices.foreach_set('co', co.ravel())
-me.attributes['alu'].data.foreach_set('value', np.where(fine > 0, np.clip((sd + .6) / 1.4, 0, 1), np.clip((sd + 2.2) / 2, 0, 1))[::K, ::K].astype('f').ravel())
+me.attributes['alu'].data.foreach_set('value', (np.where(fine > 0, np.clip((sd + .6) / 1.4, 0, 1), np.clip((sd + 2.2) / 2, 0, 1))[::K, ::K] * (1 - .48 * (nd.maximum_filter(TR, 5) > .1) * np.where(np.arange(H)[:, None] > 2200, np.clip((2350 - np.arange(H)[:, None]) / 150, 0, 1), 1))).astype('f').ravel())
 me.attributes.new('dot', 'FLOAT', 'POINT').data.foreach_set('value', np.clip(nd.maximum_filter(dot, 5) * (sd[::K, ::K] > 1.5), 0, 1).astype('f').ravel()); me.update()
 b3 = t.nodes.new('ShaderNodeBsdfPrincipled'); b3.inputs['Base Color'].default_value = (.03, .50, .72, 1); b3.inputs['Roughness'].default_value = .22; b3.inputs['Emission Color'].default_value = (.03, .50, .72, 1); b3.inputs['Emission Strength'].default_value = .35
 ta = t.nodes.new('ShaderNodeAttribute'); ta.attribute_name = 'dot'; m2 = t.nodes.new('ShaderNodeMixShader'); t.links.new(ta.outputs['Fac'], m2.inputs[0]); t.links.new(mx.outputs[0], m2.inputs[1]); t.links.new(b3.outputs[0], m2.inputs[2])
 me.attributes.new('paint', 'FLOAT', 'POINT').data.foreach_set('value', PNT.astype('f').ravel()); me.update()
 BLUE = (.016, .046, .54, 1); b4 = t.nodes.new('ShaderNodeBsdfPrincipled'); b4.inputs['Base Color'].default_value = BLUE; b4.inputs['Roughness'].default_value = .30; b4.inputs['Specular IOR Level'].default_value = .6
-tp = t.nodes.new('ShaderNodeAttribute'); tp.attribute_name = 'paint'; m3 = t.nodes.new('ShaderNodeMixShader'); t.links.new(tp.outputs['Fac'], m3.inputs[0]); lp = A.out + '/logo-mask.png'; lgf.point(lambda v: v).save(lp); lim = t.nodes.new('ShaderNodeTexImage'); lim.image = bpy.data.images.load(lp); lim.image.colorspace_settings.name = 'Non-Color'; lim.extension = 'CLIP'; lim.interpolation = 'Cubic'
-uvn = t.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'uv'; mpl = t.nodes.new('ShaderNodeMapping'); mpl.inputs['Scale'].default_value = (W / LW, H / LH, 1); mpl.inputs['Location'].default_value = (-LX / LW, -(H - LY - LH) / LH, 0); t.links.new(uvn.outputs[0], mpl.inputs[0]); t.links.new(mpl.outputs[0], lim.inputs[0])
+tp = t.nodes.new('ShaderNodeAttribute'); tp.attribute_name = 'paint'; m3 = t.nodes.new('ShaderNodeMixShader'); t.links.new(tp.outputs['Fac'], m3.inputs[0]); lp = A.out + '/logo-mask.png'; LASER.save(lp); lim = t.nodes.new('ShaderNodeTexImage'); lim.image = bpy.data.images.load(lp); lim.image.colorspace_settings.name = 'Non-Color'; lim.extension = 'CLIP'; lim.interpolation = 'Cubic'
+uvn = t.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'uv'; mpl = t.nodes.new('ShaderNodeMapping'); mpl.inputs['Scale'].default_value = (W / LW, H / (LY + LH - TOP), 1); mpl.inputs['Location'].default_value = (-LX / LW, -(H - LY - LH) / (LY + LH - TOP), 0); t.links.new(uvn.outputs[0], mpl.inputs[0]); t.links.new(mpl.outputs[0], lim.inputs[0])
 bl = t.nodes.new('ShaderNodeBsdfPrincipled'); bl.inputs['Base Color'].default_value = (.66, .67, .69, 1); bl.inputs['Metallic'].default_value = .7; bl.inputs['Roughness'].default_value = .45
 ml = t.nodes.new('ShaderNodeMixShader'); t.links.new(lim.outputs[0], ml.inputs[0]); t.links.new(m2.outputs[0], ml.inputs[1]); t.links.new(bl.outputs[0], ml.inputs[2]); t.links.new(ml.outputs[0], m3.inputs[1]); t.links.new(b4.outputs[0], m3.inputs[2])
 t.links.new(m3.outputs[0], next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
