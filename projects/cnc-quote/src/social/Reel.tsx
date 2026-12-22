@@ -85,8 +85,12 @@ const Hook: React.FC = () => {
   return (
     <Stage cy={50}>
       <Head text={'Koliko košta\n*ovaj dio?*'} f={f} from={-8} top={330} size={176} />
-      <AbsoluteFill style={{ transform: `scale(${1 + 0.03 * ramp(f, 0, 80, EASE.linear)})`, transformOrigin: '50% 48%' }}><Shaft f={f} y={790} /></AbsoluteFill>
-      <Chips f={f} y={1330} from={14} />
+      <AbsoluteFill style={{ transform: `scale(${1 + 0.03 * ramp(f, 0, 80, EASE.linear)})`, transformOrigin: '50% 48%' }}><Shaft f={f} y={762} /></AbsoluteFill>
+      <Chips f={f} y={1172} from={12} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 1284, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, opacity: ramp(f, 18, 8), transform: `translateY(${(1 - ramp(f, 18, 12)) * 24}px)` }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20, fontSize: 68, fontWeight: 720, ...wdth(80), lineHeight: 1 }}><Logo size={70} draw={1} /><span>CNC<span style={{ color: C.cyan }}>.</span>Quote</span></div>
+        <div style={{ fontSize: 50, fontWeight: 600, color: '#dbe3ea' }}>Aplikacija za izradu CNC ponuda</div>
+      </div>
     </Stage>
   );
 };
@@ -288,7 +292,7 @@ const Out: React.FC = () => {
           {WORDMARK.map((ch, i) => { const t = ramp(f, 5 + i * 1.6, 9, EASE.snappy); return <span key={i} style={{ display: 'inline-block', opacity: t, transform: `translateY(${(1 - t) * 50}px)`, color: i === 3 ? C.cyan : undefined }}>{ch}</span>; })}
         </div>
         <div style={{ position: 'absolute', left: 400, top: 960, width: 280, height: 8, borderRadius: 4, background: ACC, transform: `scaleX(${ramp(f, 20, 12, EASE.swift)})` }} />
-        <div style={{ position: 'absolute', left: 60, right: 60, top: 1005, textAlign: 'center', fontSize: 66, fontWeight: 600, lineHeight: 1.2, opacity: ramp(f, 24, 10), transform: `translateY(${(1 - ramp(f, 24, 12)) * 20}px)` }}>Od upisa dijela<br />do gotove ponude.</div>
+        <div style={{ position: 'absolute', left: 60, right: 60, top: 1005, textAlign: 'center', fontSize: 66, fontWeight: 600, lineHeight: 1.2, opacity: ramp(f, 24, 10), transform: `translateY(${(1 - ramp(f, 24, 12)) * 20}px)` }}>Aplikacija za kalkulacije<br />i ponude u CNC obradi</div>
         <div style={{ position: 'absolute', left: 0, right: 0, top: 1235, display: 'flex', justifyContent: 'center', opacity: Math.min(1, ramp(f, 46, 5)), transform: `scale(${mix(0.8, 1, ramp(f, 46, 12, EASE.overshoot))})` }}>
           <div style={{ padding: '26px 64px', borderRadius: 24, background: ACC, color: '#0a1230', fontSize: 66, fontWeight: 720 }}>Javite se za demo</div>
         </div>

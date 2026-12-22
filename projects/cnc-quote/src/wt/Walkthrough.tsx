@@ -51,7 +51,7 @@ const STAMP = beatF(PDF_END + 3);
 const CARD_TEXT = 'Upišite dio. / Cijena se računa *odmah.*';
 // the price per piece calculated on the previous shot, circled on the printed quote (measured on quote-pdf.png)
 const PDF_PRICE = { box: { x: 551, y: 488, w: 48, h: 18 }, label: `${WT.states.find((s) => s.name === 's7')!.priceText.replace('€', ' €')} / kom · iz kalkulacije` };
-const TAGLINE = 'Od upisa dijela do gotove ponude.';
+const TAGLINE = 'Aplikacija za kalkulacije i ponude u CNC obradi';
 
 const c = (k: keyof typeof CL) => S.calc.from + CL[k];
 // captions follow the action they describe (each starts once that step is on screen)
