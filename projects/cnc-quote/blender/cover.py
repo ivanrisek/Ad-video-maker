@@ -38,9 +38,11 @@ def draw_traces(size, sc_, ox, oy):   # plate px → an image of the given size 
 TR = np.array(draw_traces((W * 2, H * 2), 2, 0, 0).resize((W, H), 3)).astype('f') / 255
 keep = np.ones((H, W), 'f'); keep[:2250][nd.binary_dilation(im[:2250] > .3, iterations=20)] = 0; keep[2350:] = 0; TR *= keep; im = np.maximum(im, TR)   # never closer than 2 mm to the lettering; below y 2350 the laser texture takes over
 dot = np.array(Image.open(ROOT + '/public/textures/engrave/cover-dot.png').convert('L')).astype('f') / 255
-TOP = 2300; SX = lgf.width / LW; cv_ = Image.new('L', (lgf.width, round((LY + LH - TOP) * SX)))
-ln_ = np.asarray(draw_traces(cv_.size, SX, LX, TOP)).astype('f') * np.clip((np.arange(cv_.height)[:, None] / SX + TOP - 2315) / 40, 0, 1)
-cv_.paste(lgf.resize((lgf.width, round(LH * SX)), 3), (0, round((LY - TOP) * SX))); LASER = Image.fromarray(np.maximum(np.asarray(cv_).astype('f'), ln_ * .92).astype('uint8'))   # logo + the roots of its traces, laser marked
+# the small logo is really cut too, on its own mesh four times finer (0.025 mm grid): V-shaped walls, flat floor in the wide strokes
+R4, PX0, PY0, PW, PH = 4, 405, 2300, 490, 340
+lg_ = Image.new('L', (PW * R4, PH * R4)); lg_.paste(lgf.resize((LW * R4, LH * R4), 3), ((LX - PX0) * R4, (LY - PY0) * R4))
+MH = nd.gaussian_filter(np.maximum(np.asarray(lg_), np.asarray(draw_traces(lg_.size, R4, PX0, PY0))).astype('f') / 255, .8)
+SDH = (nd.distance_transform_edt(MH > .5) - nd.distance_transform_edt(MH <= .5)) * .1 / R4   # mm from the edge
 sm = nd.zoom(im, K, order=1); sm[:2250 * K] = nd.gaussian_filter(sm[:2250 * K], 1.0)
 # spray paint: a burst from the tipped can over the right part of the maker logo; coverage 0..1 + film thickness
 from PIL import ImageDraw
@@ -76,11 +78,21 @@ b3 = t.nodes.new('ShaderNodeBsdfPrincipled'); b3.inputs['Base Color'].default_va
 ta = t.nodes.new('ShaderNodeAttribute'); ta.attribute_name = 'dot'; m2 = t.nodes.new('ShaderNodeMixShader'); t.links.new(ta.outputs['Fac'], m2.inputs[0]); t.links.new(mx.outputs[0], m2.inputs[1]); t.links.new(b3.outputs[0], m2.inputs[2])
 me.attributes.new('paint', 'FLOAT', 'POINT').data.foreach_set('value', PNT.astype('f').ravel()); me.update()
 BLUE = (.016, .046, .54, 1); b4 = t.nodes.new('ShaderNodeBsdfPrincipled'); b4.inputs['Base Color'].default_value = BLUE; b4.inputs['Roughness'].default_value = .30; b4.inputs['Specular IOR Level'].default_value = .6
-tp = t.nodes.new('ShaderNodeAttribute'); tp.attribute_name = 'paint'; m3 = t.nodes.new('ShaderNodeMixShader'); t.links.new(tp.outputs['Fac'], m3.inputs[0]); lp = A.out + '/logo-mask.png'; LASER.save(lp); lim = t.nodes.new('ShaderNodeTexImage'); lim.image = bpy.data.images.load(lp); lim.image.colorspace_settings.name = 'Non-Color'; lim.extension = 'CLIP'; lim.interpolation = 'Cubic'
-uvn = t.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'uv'; mpl = t.nodes.new('ShaderNodeMapping'); mpl.inputs['Scale'].default_value = (W / LW, H / (LY + LH - TOP), 1); mpl.inputs['Location'].default_value = (-LX / LW, -(H - LY - LH) / (LY + LH - TOP), 0); t.links.new(uvn.outputs[0], mpl.inputs[0]); t.links.new(mpl.outputs[0], lim.inputs[0])
-bl = t.nodes.new('ShaderNodeBsdfPrincipled'); bl.inputs['Base Color'].default_value = (.66, .67, .69, 1); bl.inputs['Metallic'].default_value = .7; bl.inputs['Roughness'].default_value = .45
-ml = t.nodes.new('ShaderNodeMixShader'); t.links.new(lim.outputs[0], ml.inputs[0]); t.links.new(m2.outputs[0], ml.inputs[1]); t.links.new(bl.outputs[0], ml.inputs[2]); t.links.new(ml.outputs[0], m3.inputs[1]); t.links.new(b4.outputs[0], m3.inputs[2])
+tp = t.nodes.new('ShaderNodeAttribute'); tp.attribute_name = 'paint'; m3 = t.nodes.new('ShaderNodeMixShader'); t.links.new(tp.outputs['Fac'], m3.inputs[0]); t.links.new(m2.outputs[0], m3.inputs[1]); t.links.new(b4.outputs[0], m3.inputs[2])
 t.links.new(m3.outputs[0], next(n for n in t.nodes if n.type == 'OUTPUT_MATERIAL').inputs[0])
+def fine_patch():
+    ph, pw = MH.shape; up = lambda q: nd.zoom(q[PY0:PY0 + PH, PX0:PX0 + PW], R4, order=1)
+    hz = .006 - np.clip(SDH * 3.0, 0, .46) + .028 * np.exp(-((SDH + .045) / .03) ** 2) + up(THKF(drops)) + .003 * rng.normal(size=MH.shape) * (SDH > .1)
+    xs = (PX0 + (np.arange(pw) + .5) / R4 - W / 2) * PX; ys = (H / 2 - PY0 - (np.arange(ph) + .5) / R4) * PX; cx_, cy_ = np.meshgrid(xs, ys)
+    pm = bpy.data.meshes.new('fine'); pm.vertices.add(ph * pw); pm.vertices.foreach_set('co', (np.stack([cx_, cy_, hz], -1) * MM).astype('f').ravel())
+    I_ = np.arange(ph * pw).reshape(ph, pw); q_ = np.stack([I_[:-1, :-1], I_[1:, :-1], I_[1:, 1:], I_[:-1, 1:]], -1).reshape(-1, 4).astype('i')
+    pm.loops.add(q_.size); pm.loops.foreach_set('vertex_index', q_.ravel()); pm.polygons.add(len(q_)); pm.polygons.foreach_set('loop_start', np.arange(0, q_.size, 4, dtype='i')); pm.polygons.foreach_set('use_smooth', np.ones(len(q_), bool)); pm.update()
+    yr = PY0 + (np.arange(ph) + .5) / R4; dim = 1 - .48 * np.clip((2350 - yr) / 150, 0, 1)
+    pm.attributes.new('alu', 'FLOAT', 'POINT').data.foreach_set('value', (np.clip(SDH / .03 + .8, 0, 1) * dim[:, None]).astype('f').ravel()); pm.attributes.new('dot', 'FLOAT', 'POINT')
+    pm.attributes.new('paint', 'FLOAT', 'POINT').data.foreach_set('value', up(PNT).astype('f').ravel()); pm.materials.append(m); pm.update()
+    ob = bpy.data.objects.new('fine', pm); sc.collection.objects.link(ob); ob.cycles.use_motion_blur = False
+    co[PY0 + 2:PY0 + PH - 2, PX0 + 2:PX0 + PW - 2, 2] = -1.2 * MM; me.vertices.foreach_set('co', co.ravel()); me.update()   # the coarse plate steps out of the way
+fine_patch()
 
 ''')
 src = src.replace("b2.inputs['Roughness'].default_value = .30", "b2.inputs['Roughness'].default_value = float(os.environ.get('RO', .42))").replace("(.010, .011, .014), .36", "(.006, .007, .010), .30")
